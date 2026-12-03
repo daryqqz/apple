@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <meta name="description" content="Минималистичный демонстрационный магазин техники Apple для Казахстана." />
+  <title>Apple Store — техника и аксессуары</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(29, 29, 31, .10);
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --radius: 24px;
+      --shadow: 0 18px 50px rgba(0,0,0,.07);
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; }
+    .container { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+    .announcement {
+      min-height: 34px; display:flex; align-items:center; justify-content:center; gap:8px;
+      padding: 7px 16px; text-align:center; color:#424245; background:#ececf0; font-size:12px;
+    }
+    .announcement a { color:var(--blue); }
+    .topbar {
+      height: 54px; position: sticky; top:0; z-index:50; background:rgba(250,250,252,.84);
+      backdrop-filter: saturate(180%) blur(20px); border-bottom:1px solid rgba(0,0,0,.06);
+    }
+    .nav { height:100%; display:flex; align-items:center; justify-content:space-between; gap:22px; }
+    .brand { font-size:19px; letter-spacing:-.7px; font-weight:650; white-space:nowrap; }
+    .brand span { font-weight:400; color:#777; }
+    .nav-links { display:flex; align-items:center; gap:24px; color:#424245; font-size:12px; }
+    .nav-links a { transition:color .2s; }
+    .nav-links a:hover, .nav-links a.active { color:var(--blue); }
+    .nav-actions { display:flex; align-items:center; gap:14px; }
+    .icon-link { border:0; background:none; padding:6px; display:inline-flex; align-items:center; justify-content:center; color:#303034; }
+    .cart-link { position:relative; }
+    .cart-count { position:absolute; right:-3px; top:-2px; min-width:16px; height:16px; border-radius:20px; padding:0 4px; display:grid; place-items:center; color:#fff; background:var(--blue); font-size:10px; font-weight:700; }
+    .menu-toggle { display:none; }
+    .network { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; white-space:nowrap; }
+    .network-dot { width:7px; height:7px; border-radius:50%; background:#30a46c; box-shadow:0 0 0 3px rgba(48,164,108,.12); }
+    .network.offline .network-dot { background:#d94b4b; box-shadow:0 0 0 3px rgba(217,75,75,.12); }
+    main { min-height:65vh; }
+    .hero { padding:72px 0 38px; }
+    .hero-panel {
+      min-height:510px; overflow:hidden; position:relative; border-radius:32px; background:#fff;
+      display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:64px 7%;
+    }
+    .eyebrow { font-size:13px; color:var(--muted); letter-spacing:.02em; margin:0 0 16px; }
+    h1,h2,h3,p { margin-top:0; }
+    .hero h1 { max-width:540px; font-size:clamp(42px,6vw,76px); line-height:.99; letter-spacing:-.065em; font-weight:650; margin:0 0 22px; }
+    .hero-copy { max-width:450px; color:var(--muted); line-height:1.55; font-size:18px; margin-bottom:28px; }
+    .button {
+      border:0; border-radius:999px; padding:12px 21px; display:inline-flex; align-items:center; justify-content:center;
+      gap:8px; background:var(--blue); color:#fff; font-size:14px; font-weight:600; transition:background .2s, transform .2s;
+    }
+    .button:hover { background:var(--blue-hover); transform:translateY(-1px); }
+    .button.secondary { background:#e8e8ed; color:var(--ink); }
+    .button.secondary:hover { background:#dedee4; }
+    .button.ghost { background:transparent; color:var(--blue); padding-left:0; padding-right:0; }
+    .button.dark { background:#1d1d1f; }
+    .hero-art { min-height:350px; display:grid; place-items:center; position:relative; perspective:900px; }
+    .hero-orbit { position:absolute; width:min(78%,360px); aspect-ratio:1; border:1px solid #e7e7ec; border-radius:50%; transform:rotate(-18deg) scaleY(.45); }
+    .hero-device {
+      width:190px; height:370px; border-radius:34px; background:linear-gradient(135deg,#27282c,#8b8f99 48%,#222329 80%);
+      border:5px solid #202126; box-shadow:25px 35px 55px rgba(0,0,0,.20); transform:rotate(13deg) rotateY(-22deg);
+      position:relative; z-index:2; overflow:hidden;
+    }
+    .hero-device:before { content:""; position:absolute; inset:5px; border-radius:27px; background:radial-gradient(circle at 72% 24%,#d1d7ff 0,transparent 25%),radial-gradient(circle at 28% 65%,#7f8fe9 0,transparent 30%),linear-gradient(145deg,#1b203e,#15151d 60%,#57678f); }
+    .hero-device:after { content:""; position:absolute; top:12px; left:50%; width:62px; height:17px; transform:translateX(-50%); border-radius:14px; background:#09090c; }
+    .hero-shadow { position:absolute; bottom:0; width:70%; height:22px; background:rgba(0,0,0,.13); filter:blur(18px); border-radius:50%; }
+    .section { padding:38px 0 62px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:25px; }
+    .section-head h2 { font-size:clamp(28px,3.5vw,42px); letter-spacing:-.045em; margin:0; }
+    .section-head p { margin:0; color:var(--muted); font-size:14px; }
+    .category-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+    .category-card { border:1px solid var(--line); border-radius:18px; background:#fff; padding:22px 12px; text-align:center; transition:transform .2s,box-shadow .2s; }
+    .category-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+    .category-icon { width:46px; height:46px; display:grid; place-items:center; margin:0 auto 12px; color:#303034; }
+    .category-card span { font-size:13px; font-weight:600; }
+    .feature-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .feature-card { border-radius:26px; min-height:360px; padding:35px; background:#fff; position:relative; overflow:hidden; }
+    .feature-card.dark { background:#171719; color:#fff; }
+    .feature-card h3 { font-size:34px; letter-spacing:-.045em; margin:8px 0 8px; }
+    .feature-card p { color:var(--muted); font-size:14px; max-width:320px; line-height:1.5; }
+    .feature-card.dark p { color:#b7b7bc; }
+    .feature-card .visual { position:absolute; right:26px; bottom:-28px; width:48%; height:230px; }
+    .mini-laptop { width:100%; height:100%; position:relative; transform:rotate(-12deg); }
+    .mini-laptop .screen { position:absolute; width:85%; height:68%; left:8%; top:0; border:6px solid #555; border-bottom-width:9px; border-radius:13px 13px 5px 5px; background:linear-gradient(140deg,#92b8ec,#1e285b 50%,#edb5d0); box-shadow:0 15px 30px #0002; }
+    .mini-laptop .base { position:absolute; left:0; bottom:16%; width:100%; height:14%; background:linear-gradient(#d4d5d9,#7b7d84); clip-path:polygon(9% 0,91% 0,100% 100%,0 100%); border-radius:5px; }
+    .feature-phone { width:116px; height:230px; border:5px solid #4d4d53; border-radius:27px; background:linear-gradient(145deg,#d6a4bd,#6b7dc4,#141923); position:absolute; right:25%; bottom:-20px; transform:rotate(13deg); box-shadow:0 20px 40px #0005; }
+    .feature-phone:before { content:""; position:absolute; width:40px; height:11px; top:6px; left:50%; transform:translateX(-50%); border-radius:12px; background:#111; }
+    .page-intro { padding:52px 0 24px; }
+    .page-intro h1 { font-size:clamp(38px,5vw,58px); letter-spacing:-.06em; margin:0 0 8px; }
+    .page-intro p { color:var(--muted); margin:0; }
+    .catalog-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin:26px 0 20px; }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; }
+    .filter-chip { border:1px solid var(--line); padding:9px 15px; border-radius:99px; background:#fff; color:#424245; font-size:12px; }
+    .filter-chip.active { background:#1d1d1f; color:#fff; border-color:#1d1d1f; }
+    .search-sort { display:flex; gap:8px; align-items:center; }
+    .search-box,.sort-select { min-height:40px; padding:0 13px; border:1px solid var(--line); border-radius:12px; background:#fff; outline:none; color:var(--ink); font-size:13px; }
+    .search-box { width:min(250px,55vw); }
+    .product-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; padding-bottom:65px; }
+    .product-card { background:#fff; border:1px solid rgba(29,29,31,.06); border-radius:22px; overflow:hidden; transition:transform .2s,box-shadow .2s; display:flex; flex-direction:column; }
+    .product-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+    .product-art { height:220px; position:relative; display:grid; place-items:center; overflow:hidden; background:radial-gradient(circle at 50% 48%,#fff 0,#f4f4f7 68%); }
+    .product-art { padding:0; }
+    .product-real-photo { width:100%; height:100%; object-fit:contain; display:block; padding:14px; mix-blend-mode:normal; image-rendering:auto; transition:transform .25s; }
+    .product-card:hover .product-real-photo { transform:scale(1.015); }
+    .product-picture-placeholder { color:#777; padding:30px; font-size:14px; }
+    .product-media-stack { min-width:0; display:grid; gap:18px; }
+    .official-gallery { background:#fff; border:1px solid var(--line); border-radius:26px; padding:18px; min-width:0; overflow:hidden; }
+    .gallery-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 2px 14px; }
+    .gallery-heading .eyebrow { font-size:10px; letter-spacing:.09em; margin:0 0 5px; }
+    .gallery-heading strong { font-size:14px; font-weight:650; }
+    .gallery-heading>span { color:var(--muted); font-size:11px; white-space:nowrap; }
+    .gallery-stage { position:relative; display:grid; place-items:center; height:clamp(250px,35vw,440px); background:#f7f7f9; border-radius:18px; overflow:hidden; }
+    .gallery-stage>img { width:100%; height:100%; object-fit:contain; padding:12px; display:block; image-rendering:auto; }
+    .gallery-image-caption { position:absolute; left:14px; bottom:13px; max-width:70%; border-radius:999px; padding:7px 11px; background:rgba(255,255,255,.88); color:#424245; font-size:10px; backdrop-filter:blur(12px); }
+    .gallery-source { position:absolute; right:13px; bottom:13px; border-radius:999px; padding:7px 11px; background:rgba(255,255,255,.9); color:var(--blue); font-size:10px; }
+    .gallery-thumbs { display:flex; gap:9px; overflow-x:auto; padding:13px 1px 3px; scrollbar-width:thin; }
+    .gallery-thumb { flex:0 0 76px; height:66px; border:1px solid transparent; border-radius:11px; background:#f5f5f7; overflow:hidden; padding:4px; }
+    .gallery-thumb.active { border:2px solid var(--blue); padding:3px; }
+    .gallery-thumb img { width:100%; height:100%; object-fit:contain; display:block; }
+    .gallery-note { color:var(--muted); font-size:11px; line-height:1.45; margin:10px 2px 0; }
+    .gallery-empty { color:var(--muted); padding:36px 15px; text-align:center; }
+    .gallery-empty a { color:var(--blue); }
+    .cart-thumb .product-real-photo { padding:5px; mix-blend-mode:normal; }
+    .product-art .art-glow { position:absolute; width:60%; height:18px; border-radius:50%; background:#0002; filter:blur(15px); bottom:23px; }
+    .product-art .art-label { position:absolute; top:15px; left:17px; color:#8a8a91; font-size:10px; letter-spacing:.08em; text-transform:uppercase; z-index:2; }
+    .device-phone { width:82px; height:164px; border-radius:19px; background:linear-gradient(145deg,#24262b,#9da2ad,#202127); border:4px solid #33363e; box-shadow:15px 16px 25px #0002; position:relative; transform:rotate(9deg); }
+    .device-phone:before { content:""; position:absolute; inset:3px; border-radius:14px; background:radial-gradient(circle at 70% 24%,#b4c3ed,transparent 28%),linear-gradient(145deg,#18263e,#4b5791 60%,#141923); }
+    .device-phone:after { content:""; position:absolute; top:7px; left:50%; transform:translateX(-50%); width:32px; height:9px; border-radius:9px; background:#09090c; }
+    .device-tablet { width:190px; height:130px; border-radius:15px; border:5px solid #9ca0a8; background:linear-gradient(135deg,#29324d,#a4b9dc 52%,#463e67); box-shadow:13px 17px 25px #0002; transform:rotate(-8deg); }
+    .device-laptop { width:190px; height:120px; position:relative; transform:rotate(-8deg); }
+    .device-laptop:before { content:""; position:absolute; left:15%; top:0; width:70%; height:76%; border:5px solid #a0a4ad; border-radius:9px 9px 3px 3px; background:linear-gradient(140deg,#a2c6e7,#222e5f 58%,#d9a7c6); box-shadow:0 8px 20px #0002; }
+    .device-laptop:after { content:""; position:absolute; bottom:13%; left:4%; width:92%; height:15%; background:linear-gradient(#e4e5e9,#878b94); clip-path:polygon(12% 0,88% 0,100% 100%,0 100%); border-radius:4px; }
+    .device-watch { width:90px; height:105px; border-radius:26px; border:7px solid #8c9098; background:linear-gradient(140deg,#111,#525a6c); box-shadow:12px 15px 25px #0002; position:relative; }
+    .device-watch:before,.device-watch:after { content:""; position:absolute; left:20px; width:35px; height:42px; background:#5d626d; z-index:-1; border-radius:12px; }
+    .device-watch:before { top:-39px; } .device-watch:after { bottom:-39px; }
+    .device-watch i { position:absolute; inset:6px; border-radius:17px; background:linear-gradient(135deg,#10182d,#677ed0); }
+    .device-earbuds { width:118px; height:84px; border-radius:25px; background:linear-gradient(145deg,#fff,#cfd1d7); box-shadow:12px 15px 25px #0002; position:relative; }
+    .device-earbuds:before,.device-earbuds:after { content:""; position:absolute; width:23px; height:49px; top:-44px; border-radius:15px 15px 7px 7px; background:linear-gradient(90deg,#fefefe,#c9ccd2); box-shadow:0 4px 8px #0002; }
+    .device-earbuds:before { left:28px; transform:rotate(-13deg); } .device-earbuds:after { right:28px; transform:rotate(13deg); }
+    .device-desktop { width:120px; height:105px; border-radius:18px; border:7px solid #b5b7bd; background:linear-gradient(135deg,#272b3d,#8293c9); box-shadow:12px 15px 25px #0002; position:relative; }
+    .device-desktop:after { content:""; position:absolute; width:70px; height:10px; left:18px; bottom:-18px; background:#9a9da4; border-radius:50%; }
+    .device-headphones { width:135px; height:130px; border:12px solid #8b8f99; border-bottom-color:transparent; border-radius:70px 70px 30px 30px; position:relative; }
+    .device-headphones:before,.device-headphones:after { content:""; position:absolute; bottom:-13px; width:36px; height:60px; border-radius:15px; background:#c4c6cc; }
+    .device-headphones:before { left:-15px; } .device-headphones:after { right:-15px; }
+    .product-info { padding:19px 20px 20px; display:flex; flex-direction:column; flex:1; }
+    .product-kicker { color:var(--blue); font-size:11px; font-weight:600; margin-bottom:7px; }
+    .product-info h3 { font-size:20px; letter-spacing:-.035em; margin:0 0 7px; }
+    .product-info p { color:var(--muted); font-size:12px; line-height:1.45; margin:0 0 17px; min-height:34px; }
+    .product-bottom { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .price { font-weight:650; font-size:14px; }
+    .price-note { font-size:11px; color:var(--muted); }
+    .small-link { font-size:12px; color:var(--blue); font-weight:600; }
+    .empty-state { grid-column:1/-1; text-align:center; background:#fff; border-radius:22px; padding:55px 20px; color:var(--muted); }
+    .breadcrumb { padding:24px 0 0; font-size:12px; color:var(--muted); }
+    .breadcrumb a { color:var(--blue); }
+    .product-detail { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(330px,.82fr); gap:34px; padding:25px 0 70px; align-items:start; }
+    .viewer-shell { background:linear-gradient(145deg,#fff,#f0f0f4); border-radius:28px; min-height:540px; overflow:hidden; position:relative; }
+    .viewer-header { position:absolute; z-index:2; top:19px; left:22px; right:22px; display:flex; align-items:center; justify-content:space-between; color:#85858b; font-size:11px; pointer-events:none; }
+    #viewer3d { position:absolute; inset:0; width:100%; height:100%; min-height:540px; }
+    .viewer-fallback { width:100%; min-height:540px; display:grid; place-items:center; }
+    .viewer-fallback .device-phone { width:150px; height:300px; border-radius:33px; }
+    .viewer-caption { position:absolute; bottom:17px; width:100%; text-align:center; font-size:11px; color:#8b8b91; pointer-events:none; }
+    .detail-info { padding:12px 0; }
+    .detail-info .eyebrow { margin-bottom:10px; }
+    .detail-info h1 { font-size:clamp(32px,4vw,48px); letter-spacing:-.06em; line-height:1.02; margin:0 0 12px; }
+    .detail-subtitle { color:var(--muted); line-height:1.5; margin-bottom:18px; font-size:14px; }
+    .detail-price { font-size:19px; font-weight:650; margin:0 0 24px; }
+    .option-group { border-top:1px solid var(--line); padding:18px 0; }
+    .option-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:12px; }
+    .option-head strong { font-size:13px; }
+    .option-head span { font-size:11px; color:var(--muted); }
+    .option-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+    .option-btn { border:1px solid #d2d2d7; border-radius:12px; background:#fff; padding:10px 13px; color:#424245; font-size:12px; min-width:70px; }
+    .option-btn.selected { border:2px solid var(--blue); padding:9px 12px; color:var(--ink); }
+    .swatches { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+    .swatch-wrap { display:flex; flex-direction:column; align-items:center; gap:5px; font-size:10px; color:var(--muted); }
+    .swatch { width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #c9c9ce; padding:0; }
+    .swatch.selected { box-shadow:0 0 0 2px var(--blue); }
+    .detail-actions { display:flex; align-items:center; gap:14px; margin:20px 0 17px; }
+    .detail-actions .button { flex:1; }
+    .spec-list { border-top:1px solid var(--line); padding-top:16px; }
+    .spec-list h3 { font-size:16px; margin:0 0 12px; }
+    .spec-row { display:flex; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid rgba(0,0,0,.05); font-size:12px; }
+    .spec-row span:first-child { color:var(--muted); }
+    .spec-row span:last-child { text-align:right; font-weight:550; }
+    .official-link { display:inline-flex; gap:6px; align-items:center; margin-top:14px; font-size:12px; color:var(--blue); }
+    .cart-layout { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:20px; padding-bottom:70px; }
+    .cart-list,.summary-card,.checkout-card { background:#fff; border-radius:22px; padding:22px; }
+    .cart-item { display:grid; grid-template-columns:95px minmax(0,1fr) auto; gap:18px; padding:17px 0; border-bottom:1px solid var(--line); align-items:center; }
+    .cart-item:last-child { border-bottom:0; }
+    .cart-thumb { height:90px; display:grid; place-items:center; background:#f4f4f6; border-radius:15px; overflow:hidden; }
+    .cart-thumb .device-phone { transform:scale(.45) rotate(9deg); }
+    .cart-thumb .device-tablet { transform:scale(.55) rotate(-8deg); }
+    .cart-thumb .device-laptop { transform:scale(.55); }
+    .cart-thumb .device-watch { transform:scale(.55); }
+    .cart-thumb .device-earbuds { transform:scale(.6); }
+    .cart-thumb .device-desktop { transform:scale(.6); }
+    .cart-thumb .device-headphones { transform:scale(.55); }
+    .cart-item h3 { font-size:15px; margin:0 0 6px; }
+    .cart-item p { font-size:11px; color:var(--muted); margin:0 0 8px; line-height:1.5; }
+    .cart-item-price { font-size:13px; font-weight:650; white-space:nowrap; }
+    .remove-btn { border:0; background:transparent; color:#8b8b91; font-size:11px; padding:4px 0; }
+    .summary-card h3 { font-size:18px; margin:0 0 18px; }
+    .summary-line { display:flex; justify-content:space-between; gap:12px; padding:8px 0; font-size:12px; color:var(--muted); }
+    .summary-line.total { color:var(--ink); font-weight:700; font-size:15px; border-top:1px solid var(--line); margin-top:10px; padding-top:16px; }
+    .summary-card .button { width:100%; margin-top:18px; }
+    .hint { color:var(--muted); font-size:11px; line-height:1.5; }
+    .checkout-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; padding-bottom:70px; }
+    .checkout-card h2 { font-size:21px; letter-spacing:-.04em; margin:0 0 20px; }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { display:flex; flex-direction:column; gap:7px; margin-bottom:14px; }
+    .field.full { grid-column:1/-1; }
+    .field label { font-size:12px; font-weight:600; }
+    .field input,.field select,.field textarea { width:100%; border:1px solid #d2d2d7; border-radius:11px; padding:12px 13px; outline:none; background:#fff; color:var(--ink); font-size:13px; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,113,227,.12); }
+    .choice-card { border:1px solid var(--line); border-radius:13px; padding:13px; margin-bottom:9px; font-size:12px; display:flex; gap:10px; align-items:flex-start; }
+    .choice-card input { margin-top:2px; accent-color:var(--blue); }
+    .success-panel { background:#fff; border-radius:26px; padding:58px 25px; text-align:center; max-width:760px; margin:55px auto 80px; }
+    .success-icon { width:62px; height:62px; margin:0 auto 20px; border-radius:50%; background:#e7f7ee; color:#16834a; display:grid; place-items:center; font-size:29px; }
+    .success-panel h1 { font-size:40px; letter-spacing:-.05em; margin:0 0 13px; }
+    .success-panel p { color:var(--muted); line-height:1.6; max-width:510px; margin:0 auto 24px; font-size:14px; }
+    .notice { padding:13px 15px; border-radius:12px; background:#f5f5f7; color:#626269; font-size:11px; line-height:1.55; margin-top:15px; }
+    .trust-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:25px 0 55px; }
+    .trust-item { background:#fff; border-radius:17px; padding:21px; text-align:center; }
+    .trust-item strong { display:block; font-size:13px; margin:8px 0 5px; }
+    .trust-item span { color:var(--muted); font-size:11px; line-height:1.4; }
+    footer { background:#f0f0f2; padding:32px 0 24px; color:#6e6e73; font-size:11px; line-height:1.6; }
+    .footer-top { display:flex; justify-content:space-between; gap:30px; padding-bottom:25px; border-bottom:1px solid #d6d6da; }
+    .footer-brand { color:#333; font-size:16px; font-weight:650; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:18px; }
+    .footer-links a:hover { color:var(--blue); }
+    .footer-bottom { padding-top:17px; display:flex; justify-content:space-between; gap:20px; }
+    .mobile-nav-panel { display:none; }
+    .toast { position:fixed; left:50%; bottom:24px; z-index:100; transform:translate(-50%,20px); opacity:0; pointer-events:none; background:#1d1d1f; color:#fff; padding:12px 18px; border-radius:30px; font-size:12px; box-shadow:0 10px 30px #0003; transition:.25s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width:1000px) {
+      .nav-links { gap:14px; }
+      .category-grid { grid-template-columns:repeat(3,1fr); }
+      .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .product-detail { grid-template-columns:1fr 1fr; gap:24px; }
+      .viewer-shell,#viewer3d,.viewer-fallback { min-height:470px; }
+      .cart-layout,.checkout-layout { grid-template-columns:minmax(0,1fr) 290px; }
+    }
+    @media (max-width:760px) {
+      .container { width:min(100% - 30px,var(--max)); }
+      .nav-links { display:none; }
+      .menu-toggle { display:inline-flex; }
+      .network { display:none; }
+      .topbar { height:52px; }
+      .mobile-nav-panel { position:absolute; top:52px; left:0; right:0; background:rgba(250,250,252,.98); padding:12px 22px 22px; border-bottom:1px solid var(--line); }
+      .mobile-nav-panel.open { display:grid; gap:0; }
+      .mobile-nav-panel a { padding:13px 0; border-bottom:1px solid var(--line); font-size:14px; }
+      .hero { padding:24px 0 12px; }
+      .hero-panel { min-height:auto; grid-template-columns:1fr; padding:38px 27px 0; text-align:center; }
+      .hero h1 { font-size:48px; margin-left:auto; margin-right:auto; }
+      .hero-copy { margin-left:auto; margin-right:auto; font-size:15px; }
+      .hero-art { min-height:300px; margin-top:10px; }
+      .hero-device { width:145px; height:285px; }
+      .section { padding:30px 0 42px; }
+      .section-head { align-items:start; flex-direction:column; }
+      .feature-grid { grid-template-columns:1fr; }
+      .feature-card { min-height:320px; padding:27px; }
+      .category-grid { grid-template-columns:repeat(3,1fr); gap:8px; }
+      .category-card { padding:17px 8px; }
+      .product-grid { grid-template-columns:1fr 1fr; gap:9px; }
+      .product-art { height:160px; }
+      .product-info { padding:14px; }
+      .product-info h3 { font-size:16px; }
+      .product-info p { font-size:11px; min-height:44px; }
+      .product-bottom { align-items:flex-start; flex-direction:column; }
+      .page-intro { padding-top:32px; }
+      .catalog-toolbar { align-items:stretch; }
+      .filters { width:100%; overflow-x:auto; flex-wrap:nowrap; padding-bottom:4px; }
+      .filter-chip { white-space:nowrap; }
+      .search-sort { width:100%; }
+      .search-box { flex:1; width:auto; }
+      .product-detail { grid-template-columns:1fr; padding-top:15px; }
+      .product-media-stack { gap:13px; }
+      .official-gallery { padding:12px; border-radius:20px; }
+      .gallery-stage { height:300px; }
+      .gallery-thumb { flex-basis:68px; height:60px; }
+      .viewer-shell,#viewer3d,.viewer-fallback { min-height:390px; }
+      .detail-info { padding:0 2px; }
+      .cart-layout,.checkout-layout { grid-template-columns:1fr; }
+      .cart-item { grid-template-columns:70px minmax(0,1fr); gap:12px; }
+      .cart-thumb { height:76px; }
+      .cart-item-price { grid-column:2; }
+      .form-grid { grid-template-columns:1fr; gap:0; }
+      .field.full { grid-column:auto; }
+      .trust-strip { grid-template-columns:1fr; gap:8px; }
+      .trust-item { text-align:left; }
+      .footer-top,.footer-bottom { flex-direction:column; }
+      .footer-links { gap:12px; }
+    }
+    @media (max-width:420px) {
+      .brand { font-size:17px; }
+      .hero h1 { font-size:41px; }
+      .category-card span { font-size:11px; }
+      .product-art { height:142px; }
+      .product-info { padding:12px; }
+      .product-info h3 { font-size:14px; }
+      .product-info p { min-height:50px; }
+      .price { font-size:12px; }
+      .viewer-shell,#viewer3d,.viewer-fallback { min-height:340px; }
+    }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <div class="announcement">Бесплатная консультация по выбору устройства <a href="#/catalog">Посмотреть каталог →</a></div>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#/">Apple<span> Store</span></a>
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#/catalog">Каталог</a><a href="#/catalog?cat=iphone">iPhone</a><a href="#/catalog?cat=mac">Mac</a><a href="#/catalog?cat=ipad">iPad</a><a href="#/catalog?cat=watch">Watch</a><a href="#/catalog?cat=audio">Аудио</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="network" id="networkStatus"><i class="network-dot"></i><span>Проверка сети…</span></span>
+        <a class="icon-link cart-link" href="#/cart" aria-label="Корзина" title="Корзина">
+          <svg width="19" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+          <span class="cart-count" id="cartCount">0</span>
+        </a>
+        <button class="icon-link menu-toggle" id="menuToggle" aria-label="Открыть меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+    <nav class="mobile-nav-panel" id="mobileNav"><a href="#/catalog">Весь каталог</a><a href="#/catalog?cat=iphone">iPhone</a><a href="#/catalog?cat=mac">Mac</a><a href="#/catalog?cat=ipad">iPad</a><a href="#/catalog?cat=watch">Apple Watch</a><a href="#/catalog?cat=audio">AirPods</a><a href="#/cart">Корзина</a></nav>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-top">
+        <div><div class="footer-brand">Apple Store</div><div>Технологии для повседневной жизни.</div></div>
+        <div class="footer-links"><a href="#/catalog">Каталог</a><a href="#/cart">Корзина</a><a href="https://www.apple.com/kz/" target="_blank" rel="noopener">Apple Казахстан ↗</a><a href="https://support.apple.com/ru-kz" target="_blank" rel="noopener">Поддержка Apple ↗</a></div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> Apple Store — демонстрационный шаблон магазина.</span><span>Независимый проект. Не является официальным сайтом Apple и не связан с Apple Inc.</span></div>
+      <p style="margin:14px 0 0">Названия продуктов, товарные знаки и характеристики принадлежат их правообладателям. Доступность моделей и комплектаций зависит от региона и авторизованных продавцов. Перед публикацией проверьте цены, остатки и официальные характеристики.</p>
+    </div>
+  </footer>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /*
+      НАСТРОЙКА МАГАЗИНА
+      1) Поставьте свои цены в поле priceKZT у каждого товара (число в тенге).
+      2) Для приёма заказов укажите orderEndpoint — URL вашего серверного API.
+      3) Для онлайн-оплаты подключите платёжный сервис на сервере. Не собирайте данные банковских карт в этом HTML.
+      Сейчас priceKZT=null, а orderEndpoint пустой: магазин работает как демонстрационный каталог/заявка на покупку.
+    */
+    const STORE_CONFIG = {
+      currency: 'KZT',
+      locale: 'ru-KZ',
+      orderEndpoint: '', // Например: https://your-domain.kz/api/orders
+      storeName: 'Apple Store'
+    };
+
+    const PRODUCTS = [
+      // iPhone — актуальная линейка, представленная на странице Apple Kazakhstan на дату подготовки шаблона.
+      {id:'iphone-17-pro',name:'iPhone 17 Pro',category:'iphone',label:'Pro. Без компромиссов.',desc:'Профессиональная камера, высокая производительность и яркий дисплей.',chip:'A19 Pro',display:'6,3″ Super Retina XDR',camera:'Система камер Fusion 48 Мп',colors:[['Космический оранжевый','#cf6d42'],['Глубокий синий','#253d68'],['Серебристый','#d6d7d9']],storage:['256 ГБ','512 ГБ','1 ТБ'],sizes:['6,3″'],connectivity:['eSIM / 5G'],specs:[['Чип','A19 Pro'],['Дисплей','6,3″ Super Retina XDR'],['Камера','Система камер Fusion 48 Мп'],['Связь','5G, eSIM (региональные варианты различаются)'],['Защита','Уточняйте рейтинг и условия для SKU']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-17-pro/specs/',type:'phone'},
+      {id:'iphone-17-pro-max',name:'iPhone 17 Pro Max',category:'iphone',label:'Максимальный экран.',desc:'Большой дисплей и возможности Pro для фото, видео и работы.',chip:'A19 Pro',display:'6,9″ Super Retina XDR',camera:'Система камер Fusion 48 Мп',colors:[['Космический оранжевый','#cf6d42'],['Глубокий синий','#253d68'],['Серебристый','#d6d7d9']],storage:['256 ГБ','512 ГБ','1 ТБ','2 ТБ'],sizes:['6,9″'],connectivity:['eSIM / 5G'],specs:[['Чип','A19 Pro'],['Дисплей','6,9″ Super Retina XDR'],['Камера','Система камер Fusion 48 Мп'],['Связь','5G, eSIM (региональные варианты различаются)'],['Форм-фактор','Увеличенная версия Pro']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-17-pro/specs/',type:'phone'},
+      {id:'iphone-air',name:'iPhone Air',category:'iphone',label:'Невероятно тонкий.',desc:'Лёгкий и тонкий корпус с производительностью уровня Pro.',chip:'A19 Pro',display:'6,5″ Super Retina XDR',camera:'48 Мп Fusion',colors:[['Небесно-голубой','#a8c7d8'],['Светлое золото','#d7c6a6'],['Облачный белый','#e6e5e1'],['Космический чёрный','#292b30']],storage:['256 ГБ','512 ГБ','1 ТБ'],sizes:['6,5″'],connectivity:['eSIM / 5G'],specs:[['Чип','A19 Pro'],['Дисплей','6,5″ Super Retina XDR'],['Камера','48 Мп Fusion'],['Дизайн','Ультратонкий корпус'],['Связь','5G / eSIM']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-air/specs/',type:'phone'},
+      {id:'iphone-17',name:'iPhone 17',category:'iphone',label:'На каждый день.',desc:'Яркий дисплей, универсальная камера и сбалансированная мощность.',chip:'A19',display:'6,3″ Super Retina XDR',camera:'Двойная камера Fusion 48 Мп',colors:[['Лавандовый','#c5b8d9'],['Шалфейный','#b7c9b2'],['Голубой туман','#aecbdb'],['Белый','#efefed'],['Чёрный','#292a2d']],storage:['256 ГБ','512 ГБ'],sizes:['6,3″'],connectivity:['5G'],specs:[['Чип','A19'],['Дисплей','6,3″ Super Retina XDR'],['Камера','Двойная система Fusion 48 Мп'],['Связь','5G'],['Операционная система','iOS']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-17/specs/',type:'phone'},
+      {id:'iphone-17e',name:'iPhone 17e',category:'iphone',label:'Больше возможностей.',desc:'Практичный iPhone с современным чипом и камерой Fusion.',chip:'A19',display:'6,1″ Super Retina XDR',camera:'48 Мп Fusion',colors:[['Чёрный','#292a2d'],['Белый','#eeeeed'],['Нежно-розовый','#e6c8c8']],storage:['256 ГБ','512 ГБ'],sizes:['6,1″'],connectivity:['5G'],specs:[['Чип','A19'],['Дисплей','6,1″ Super Retina XDR'],['Камера','48 Мп Fusion'],['Связь','5G'],['Позиционирование','Модель линейки 17e']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-17e/specs/',type:'phone'},
+      {id:'iphone-16',name:'iPhone 16',category:'iphone',label:'Проверенная классика.',desc:'Универсальный iPhone с чипом A18 и системой камер Fusion.',chip:'A18',display:'6,1″ Super Retina XDR',camera:'48 Мп Fusion',colors:[['Ультрамарин','#365a9c'],['Бирюзовый','#86c8bd'],['Розовый','#e5a8b5'],['Белый','#efefed'],['Чёрный','#292a2d']],storage:['128 ГБ','256 ГБ','512 ГБ'],sizes:['6,1″'],connectivity:['5G'],specs:[['Чип','A18'],['Дисплей','6,1″ Super Retina XDR'],['Камера','48 Мп Fusion'],['Связь','5G'],['Порт','USB‑C']],priceKZT:null,specUrl:'https://www.apple.com/kz/iphone-16/specs/',type:'phone'},
+
+      // Mac
+      {id:'macbook-neo',name:'MacBook Neo',category:'mac',label:'Знакомство с Mac.',desc:'Компактный Mac с ярким Liquid Retina дисплеем и чипом A18 Pro.',chip:'A18 Pro',display:'13″ Liquid Retina',camera:'Камера FaceTime HD',colors:[['Серебристый','#c7c9ce'],['Розовый дымка','#d9a8a9'],['Цитрусовый','#d6d96f'],['Индиго','#484b78']],storage:['256 ГБ SSD','512 ГБ SSD'],ram:['8 ГБ'],sizes:['13″'],specs:[['Чип','Apple A18 Pro'],['CPU / GPU','6‑ядерный CPU / 5‑ядерный GPU'],['Память','8 ГБ объединённой памяти'],['Дисплей','13″ Liquid Retina'],['Накопитель','256 или 512 ГБ SSD']],priceKZT:null,specUrl:'https://www.apple.com/macbook-neo/specs/',type:'laptop'},
+      {id:'macbook-air',name:'MacBook Air',category:'mac',label:'Лёгкий. Быстрый. Мобильный.',desc:'Тонкий ноутбук для учёбы, работы и творчества.',chip:'M5',display:'13,6″ или 15,3″ Liquid Retina',camera:'12 Мп Center Stage',colors:[['Небесно-голубой','#9dbed4'],['Серебристый','#c8cbd1'],['Сияющая звезда','#dfd6bf'],['Полночь','#282b35']],storage:['512 ГБ SSD','1 ТБ SSD','2 ТБ SSD','4 ТБ SSD'],ram:['16 ГБ','24 ГБ','32 ГБ'],sizes:['13,6″','15,3″'],specs:[['Чип','Apple M5'],['CPU / GPU','До 10‑ядерного CPU и 10‑ядерного GPU'],['Память','16 / 24 / 32 ГБ объединённой памяти'],['Дисплей','13,6″ или 15,3″ Liquid Retina'],['Автономность','Зависит от конфигурации и сценария']],priceKZT:null,specUrl:'https://www.apple.com/kz/macbook-air/specs/',type:'laptop'},
+      {id:'macbook-pro',name:'MacBook Pro',category:'mac',label:'Мощность для профессионалов.',desc:'Производительный ноутбук с дисплеем Liquid Retina XDR.',chip:'M5 / M5 Pro / M5 Max',display:'14″ или 16″ Liquid Retina XDR',camera:'12 Мп Center Stage',colors:[['Чёрный космос','#33343a'],['Серебристый','#c7c9ce']],storage:['512 ГБ SSD','1 ТБ SSD','2 ТБ SSD','4 ТБ SSD','8 ТБ SSD'],ram:['16 ГБ','24 ГБ','32 ГБ','48 ГБ','64 ГБ','128 ГБ'],sizes:['14″','16″'],specs:[['Чипы','M5, M5 Pro или M5 Max (зависит от модели)'],['Дисплей','Liquid Retina XDR'],['Память','Объединённая память — зависит от чипа'],['Порты','Thunderbolt, HDMI, MagSafe (по модели)'],['Автономность','До 24 часов для отдельных конфигураций; см. SKU']],priceKZT:null,specUrl:'https://www.apple.com/kz/macbook-pro/',type:'laptop'},
+      {id:'imac',name:'iMac 24″',category:'mac',label:'Всё в одном.',desc:'Настольный компьютер с дисплеем 4.5K Retina и камерой Center Stage.',chip:'M4',display:'24″ 4.5K Retina',camera:'12 Мп Center Stage',colors:[['Синий','#91b7d8'],['Фиолетовый','#b4a1cf'],['Розовый','#e4a7b4'],['Оранжевый','#e39c69'],['Жёлтый','#e6d57a'],['Зелёный','#93b7a0'],['Серебристый','#c9cbd0']],storage:['256 ГБ SSD','512 ГБ SSD','1 ТБ SSD','2 ТБ SSD'],ram:['16 ГБ','24 ГБ','32 ГБ'],sizes:['24″'],specs:[['Чип','Apple M4'],['Дисплей','24″ 4.5K Retina, 4480 × 2520'],['Память','До 32 ГБ объединённой памяти'],['Накопитель','До 2 ТБ SSD'],['Камера','12 Мп Center Stage']],priceKZT:null,specUrl:'https://www.apple.com/kz/imac/specs/',type:'display'},
+      {id:'mac-mini',name:'Mac mini',category:'mac',label:'Большая мощность. Малый корпус.',desc:'Компактный настольный Mac на чипах M4 и M4 Pro.',chip:'M4 / M4 Pro',display:'Подключение внешнего дисплея',camera:'Не встроена',colors:[['Серебристый','#c8cbd1']],storage:['256 ГБ SSD','512 ГБ SSD','1 ТБ SSD','2 ТБ SSD','4 ТБ SSD','8 ТБ SSD'],ram:['16 ГБ','24 ГБ','32 ГБ','48 ГБ','64 ГБ'],sizes:['M4','M4 Pro'],specs:[['Чип','Apple M4 или M4 Pro'],['Графика','До 20‑ядерного GPU (зависит от версии)'],['Память','Объединённая память, конфигурация зависит от чипа'],['Порты','Thunderbolt, HDMI, USB‑C, Ethernet'],['Форм-фактор','Компактный настольный компьютер']],priceKZT:null,specUrl:'https://www.apple.com/kz/mac-mini/specs/',type:'desktop'},
+      {id:'mac-studio',name:'Mac Studio',category:'mac',label:'Рабочая станция.',desc:'Настольная система для сложных творческих и вычислительных задач.',chip:'M4 Max / M3 Ultra',display:'Подключение нескольких дисплеев',camera:'Не встроена',colors:[['Серебристый','#c8cbd1']],storage:['512 ГБ SSD','1 ТБ SSD','2 ТБ SSD','4 ТБ SSD','8 ТБ SSD','16 ТБ SSD'],ram:['36 ГБ','64 ГБ','96 ГБ','128 ГБ','256 ГБ','512 ГБ'],sizes:['M4 Max','M3 Ultra'],specs:[['Чип','M4 Max или M3 Ultra'],['CPU','До 32 ядер'],['GPU','До 80 ядер'],['Память','Зависит от выбранного чипа'],['Интерфейсы','Thunderbolt 5 и другие порты']],priceKZT:null,specUrl:'https://www.apple.com/kz/mac-studio/specs/',type:'desktop'},
+      {id:'studio-display',name:'Studio Display',category:'mac',label:'Пространство для идей.',desc:'Дисплей Retina 5K для Mac и творческих задач.',chip:'Встроенная система обработки изображения',display:'27″ 5K Retina',camera:'12 Мп Center Stage',colors:[['Серебристый','#c8cbd1']],storage:[],sizes:['Стандартное стекло','Нанотекстурное стекло'],specs:[['Диагональ','27″'],['Разрешение','5120 × 2880'],['Камера','12 Мп Center Stage'],['Звук','Система из шести динамиков'],['Подключение','Thunderbolt / USB‑C']],priceKZT:null,specUrl:'https://www.apple.com/kz/studio-display/',type:'display'},
+      {id:'studio-display-xdr',name:'Studio Display XDR',category:'mac',label:'Детализация XDR.',desc:'Профессиональный дисплей для точной работы с изображением.',chip:'Интегрированная обработка изображения',display:'Профессиональный Retina XDR',camera:'Встроенная камера (проверьте комплектацию)',colors:[['Серебристый','#c8cbd1']],storage:[],sizes:['Стандартное стекло','Нанотекстурное стекло'],specs:[['Класс','Профессиональный дисплей XDR'],['Подключение','Thunderbolt'],['Назначение','Цветокоррекция и рабочие процессы Pro'],['Важно','Проверяйте спецификацию конкретной версии']],priceKZT:null,specUrl:'https://www.apple.com/kz/displays/',type:'display'},
+
+      // iPad
+      {id:'ipad-pro',name:'iPad Pro',category:'ipad',label:'Самый продвинутый iPad.',desc:'Тонкий профессиональный планшет с дисплеем Ultra Retina XDR.',chip:'M5',display:'11″ или 13″ Ultra Retina XDR',camera:'12 Мп Wide + LiDAR',colors:[['Чёрный космос','#34343a'],['Серебристый','#c8cbd1']],storage:['256 ГБ','512 ГБ','1 ТБ','2 ТБ'],sizes:['11″','13″'],connectivity:['Wi‑Fi','Wi‑Fi + Cellular'],specs:[['Чип','Apple M5'],['Дисплей','Ultra Retina XDR'],['Размеры','11″ или 13″'],['Камера','12 Мп Wide и LiDAR Scanner'],['Аксессуары','Apple Pencil Pro и Magic Keyboard (совместимость зависит от модели)']],priceKZT:null,specUrl:'https://www.apple.com/kz/ipad-pro/specs/',type:'tablet'},
+      {id:'ipad-air',name:'iPad Air',category:'ipad',label:'Мощность и универсальность.',desc:'Лёгкий планшет с чипом M4 и поддержкой Apple Pencil.',chip:'M4',display:'11″ или 13″ Liquid Retina',camera:'12 Мп Wide',colors:[['Синий','#8eb3d4'],['Фиолетовый','#b8a8d0'],['Сияющая звезда','#ddd5c4'],['Серый космос','#777b84']],storage:['128 ГБ','256 ГБ','512 ГБ','1 ТБ'],sizes:['11″','13″'],connectivity:['Wi‑Fi','Wi‑Fi + Cellular'],specs:[['Чип','Apple M4'],['CPU / GPU','8‑ядерный CPU / 9‑ядерный GPU'],['Память','12 ГБ объединённой памяти'],['Дисплей','Liquid Retina, 11″ или 13″'],['Камера','12 Мп Wide']],priceKZT:null,specUrl:'https://www.apple.com/kz/ipad-air/specs/',type:'tablet'},
+      {id:'ipad',name:'iPad',category:'ipad',label:'Для повседневных задач.',desc:'Универсальный планшет для учёбы, общения и развлечений.',chip:'A16',display:'10,86″ Liquid Retina',camera:'12 Мп',colors:[['Синий','#8db4d7'],['Розовый','#dfa9b8'],['Жёлтый','#e4d58c'],['Серебристый','#c8cbd1']],storage:['128 ГБ','256 ГБ','512 ГБ'],sizes:['11″'],connectivity:['Wi‑Fi','Wi‑Fi + Cellular'],specs:[['Чип','A16'],['Дисплей','Liquid Retina, 10,86″'],['Порт','USB‑C'],['Камера','12 Мп'],['Аксессуары','Совместимость Pencil/клавиатур зависит от модели']],priceKZT:null,specUrl:'https://www.apple.com/kz/ipad/specs/',type:'tablet'},
+      {id:'ipad-mini',name:'iPad mini',category:'ipad',label:'Большие возможности. Малый размер.',desc:'Компактный планшет для чтения, заметок и работы на ходу.',chip:'A17 Pro',display:'8,3″ Liquid Retina',camera:'12 Мп',colors:[['Синий','#839fbe'],['Фиолетовый','#aa9bc8'],['Сияющая звезда','#ded5c5'],['Серый космос','#777b84']],storage:['128 ГБ','256 ГБ','512 ГБ'],sizes:['8,3″'],connectivity:['Wi‑Fi','Wi‑Fi + Cellular'],specs:[['Чип','A17 Pro'],['Дисплей','8,3″ Liquid Retina'],['Порт','USB‑C'],['Камера','12 Мп'],['Аксессуары','Поддержка Apple Pencil Pro']],priceKZT:null,specUrl:'https://www.apple.com/kz/ipad-mini/specs/',type:'tablet'},
+
+      // Apple Watch
+      {id:'watch-series-11',name:'Apple Watch Series 11',category:'watch',label:'Здоровье и активность.',desc:'Ежедневный помощник для активности, сна и уведомлений.',chip:'S10',display:'42 мм или 46 мм OLED',camera:'—',colors:[['Чёрный','#25262a'],['Сияющая звезда','#ded4c1'],['Серебристый','#c5c8cd'],['Розовый','#d9a5ae'],['Product Red','#bd333d']],storage:[],sizes:['42 мм','46 мм'],connectivity:['GPS','GPS + Cellular'],specs:[['Чип','S10'],['Корпус','42 или 46 мм'],['Дисплей','Always‑On Retina OLED, до 2000 нит'],['Функции','Здоровье, тренировки, сон'],['Влагозащита','Параметры зависят от модели']],priceKZT:null,specUrl:'https://www.apple.com/kz/watch/compare/',type:'watch'},
+      {id:'watch-se-3',name:'Apple Watch SE 3',category:'watch',label:'Всё необходимое.',desc:'Основные функции Apple Watch для повседневной активности.',chip:'S10',display:'40 мм или 44 мм OLED',camera:'—',colors:[['Полночь','#292a30'],['Сияющая звезда','#e2d7c4']],storage:[],sizes:['40 мм','44 мм'],connectivity:['GPS','GPS + Cellular'],specs:[['Чип','S10'],['Корпус','40 или 44 мм'],['Дисплей','Always‑On Retina OLED, до 1000 нит'],['Функции','Активность, сон, уведомления'],['Материал','Алюминий']],priceKZT:null,specUrl:'https://www.apple.com/kz/watch/compare/',type:'watch'},
+      {id:'watch-ultra-3',name:'Apple Watch Ultra 3',category:'watch',label:'Для приключений.',desc:'Прочный корпус и расширенные возможности для спорта и путешествий.',chip:'S10',display:'49 мм OLED',camera:'—',colors:[['Натуральный титан','#a7a7a5'],['Чёрный титан','#45464a']],storage:[],sizes:['49 мм'],connectivity:['GPS + Cellular'],specs:[['Чип','S10'],['Корпус','49 мм, титан'],['Дисплей','Always‑On Retina OLED, до 3000 нит'],['GPS','Двухчастотный GPS'],['Назначение','Спорт и outdoor']],priceKZT:null,specUrl:'https://www.apple.com/kz/watch/compare/',type:'watch'},
+
+      // Audio, home and accessories
+      {id:'airpods-4',name:'AirPods 4',category:'audio',label:'Комфортное звучание.',desc:'Открытая посадка, пространственное аудио и чип H2.',chip:'H2',display:'—',camera:'—',colors:[['Белый','#f1f1ef']],storage:[],sizes:['Обычная версия'],specs:[['Чип','Apple H2'],['Звук','Персонализированное пространственное аудио'],['Микрофоны','Система с формированием луча'],['Зарядный футляр','USB‑C'],['Посадка','Открытая']],priceKZT:null,specUrl:'https://www.apple.com/kz/airpods-4/specs/',type:'earbuds'},
+      {id:'airpods-4-anc',name:'AirPods 4 с ANC',category:'audio',label:'Тишина по вашему желанию.',desc:'Активное шумоподавление в компактном открытом формате.',chip:'H2',display:'—',camera:'—',colors:[['Белый','#f1f1ef']],storage:[],sizes:['ANC'],specs:[['Чип','Apple H2'],['Шумоподавление','Активное шумоподавление'],['Режимы','Adaptive Audio и Transparency'],['Звук','Персонализированное пространственное аудио'],['Футляр','Беспроводная зарядка (совместимость зависит от версии)']],priceKZT:null,specUrl:'https://www.apple.com/kz/airpods-4/specs/',type:'earbuds'},
+      {id:'airpods-pro-3',name:'AirPods Pro 3',category:'audio',label:'Звук без отвлечений.',desc:'Внутриканальные наушники с продвинутым шумоподавлением.',chip:'H2',display:'—',camera:'—',colors:[['Белый','#f1f1ef']],storage:[],sizes:['Pro'],specs:[['Чип','Apple H2'],['Шумоподавление','Активное шумоподавление'],['Функции','Адаптивное аудио и прозрачность'],['Датчики','Измерение пульса во время тренировок'],['Защита','Смотрите условия в официальных характеристиках']],priceKZT:null,specUrl:'https://www.apple.com/kz/airpods-pro/specs/',type:'earbuds'},
+      {id:'airpods-max',name:'AirPods Max',category:'audio',label:'Полноразмерное звучание.',desc:'Накладные наушники с пространственным аудио и ANC.',chip:'H1',display:'—',camera:'—',colors:[['Полночь','#333943'],['Звёздный свет','#e0d8ca'],['Синий','#829cb9'],['Оранжевый','#d28a61'],['Фиолетовый','#9c8baa']],storage:[],sizes:['USB‑C'],specs:[['Чип','Apple H1 в каждом наушнике'],['Звук','Персонализированное пространственное аудио'],['Шумоподавление','Активное шумоподавление'],['Подключение','Bluetooth / USB‑C'],['Посадка','Полноразмерные']],priceKZT:null,specUrl:'https://www.apple.com/kz/airpods-max/',type:'headphones'},
+      {id:'apple-tv-4k',name:'Apple TV 4K',category:'home',label:'Кино и развлечения дома.',desc:'Трансляция фильмов, сериалов и музыки на большом экране.',chip:'A15 Bionic',display:'4K Dolby Vision / HDR10+',camera:'—',colors:[['Чёрный','#292a2e']],storage:['64 ГБ','128 ГБ'],sizes:[],connectivity:['Wi‑Fi','Wi‑Fi + Ethernet'],specs:[['Чип','A15 Bionic'],['Видео','4K Dolby Vision и HDR10+'],['Звук','Dolby Atmos'],['Пульт','Siri Remote'],['Сеть','Wi‑Fi; Ethernet у соответствующей версии']],priceKZT:null,specUrl:'https://www.apple.com/kz/apple-tv-4k/',type:'desktop'},
+      {id:'apple-pencil-pro',name:'Apple Pencil Pro',category:'accessories',label:'Точность каждого штриха.',desc:'Инструмент для заметок, рисунка и творческой работы.',chip:'—',display:'—',camera:'—',colors:[['Белый','#f1f1ef']],storage:[],sizes:['Pencil Pro'],specs:[['Взаимодействие','Сжатие, вращение и тактильный отклик'],['Функции','Найти устройство, наведение'],['Зарядка','Магнитное крепление и зарядка'],['Совместимость','Только совместимые модели iPad']],priceKZT:null,specUrl:'https://www.apple.com/apple-pencil/',type:'accessory'},
+      {id:'magic-keyboard-ipad',name:'Magic Keyboard для iPad',category:'accessories',label:'Рабочее место с собой.',desc:'Клавиатура и трекпад для совместимых моделей iPad.',chip:'—',display:'—',camera:'—',colors:[['Чёрный','#34343a'],['Белый','#efefed']],storage:[],sizes:['Для совместимых iPad Pro / Air'],specs:[['Клавиши','Подсветка и ножничный механизм'],['Управление','Встроенный трекпад'],['Подключение','Smart Connector'],['Совместимость','Проверьте размер и поколение iPad']],priceKZT:null,specUrl:'https://www.apple.com/kz/shop/accessories/all',type:'accessory'}
+    ];
+
+    // Официальные фотогалереи: прямые оригиналы с apple.com / images.apple.com / store.storeimages.cdn-apple.com.
+    const OFFICIAL_GALLERIES = {"iphone-17-pro":{"source":"https://www.apple.com/kz/iphone-17-pro/","shared":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/initial__d2ghrz27b54y_large.jpg","alt":"iPhone 17 Pro, фронтальная и задняя стороны","caption":"Общий ракурс модели"},{"src":"https://www.apple.com/ecc-shared/iphone-17-pro/images/overview/highlights/highlights_design_endframe__flnga0hibmeu_large.jpg","alt":"Линейка цветов iPhone 17 Pro","caption":"Официальная линейка расцветок"},{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/welcome/hero__bsveixlwbms2_xlarge.jpg","alt":"Деталь корпуса iPhone 17 Pro","caption":"Детали дизайна"}],"colors":{"Космический оранжевый":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_orange__cr2oq3n1dwk2_large.jpg","alt":"iPhone 17 Pro в космическом оранжевом цвете","caption":"Космический оранжевый · официальный кадр"}],"Глубокий синий":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_blue__li170wg4gkae_large.jpg","alt":"iPhone 17 Pro в глубоком синем цвете","caption":"Глубокий синий · официальный кадр"}],"Серебристый":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_silver__eb8fu7zfvwmu_large.jpg","alt":"iPhone 17 Pro в серебристом цвете","caption":"Серебристый · официальный кадр"}]}},"iphone-17-pro-max":{"source":"https://www.apple.com/kz/iphone-17-pro/","shared":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/initial__d2ghrz27b54y_large.jpg","alt":"iPhone 17 Pro, фронтальная и задняя стороны","caption":"Общий ракурс модели"},{"src":"https://www.apple.com/ecc-shared/iphone-17-pro/images/overview/highlights/highlights_design_endframe__flnga0hibmeu_large.jpg","alt":"Линейка цветов iPhone 17 Pro","caption":"Официальная линейка расцветок"},{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/welcome/hero__bsveixlwbms2_xlarge.jpg","alt":"Деталь корпуса iPhone 17 Pro","caption":"Детали дизайна"}],"colors":{"Космический оранжевый":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_orange__cr2oq3n1dwk2_large.jpg","alt":"iPhone 17 Pro в космическом оранжевом цвете","caption":"Космический оранжевый · официальный кадр"}],"Глубокий синий":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_blue__li170wg4gkae_large.jpg","alt":"iPhone 17 Pro в глубоком синем цвете","caption":"Глубокий синий · официальный кадр"}],"Серебристый":[{"src":"https://www.apple.com/v/iphone-17-pro/e/images/overview/product-viewer/colors_silver__eb8fu7zfvwmu_large.jpg","alt":"iPhone 17 Pro в серебристом цвете","caption":"Серебристый · официальный кадр"}]}},"iphone-air":{"source":"https://www.apple.com/iphone-air/","shared":[{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/initial__fawwxxx0sday_large.jpg","alt":"iPhone Air, вид спереди и сзади","caption":"Общий ракурс модели"},{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/titanium__e0m72tffcsuq_large.jpg","alt":"Титановая боковая грань iPhone Air","caption":"Вид сбоку"},{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/plateau__fkenhllruiy6_large.jpg","alt":"Задняя панель iPhone Air","caption":"Вид задней панели"},{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/pro_display__cys2dk10h926_large.jpg","alt":"Дисплей iPhone Air","caption":"Дисплей"}],"colors":{"Небесно-голубой":[{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/color_static_ultramarine__cgfuoct82biu_large.jpg","alt":"iPhone Air в небесно-голубом цвете","caption":"Небесно-голубой · официальный кадр"}],"Светлое золото":[{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/color_static_gold__d1p7qgdkczo2_large.jpg","alt":"iPhone Air в цвете светлое золото","caption":"Светлое золото · официальный кадр"}],"Облачный белый":[{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/color_static_white__bsqapwl67oj6_large.jpg","alt":"iPhone Air в облачно-белом цвете","caption":"Облачный белый · официальный кадр"}],"Космический чёрный":[{"src":"https://www.apple.com/v/iphone-air/k/images/overview/product-viewer/color_static_black__bavqefsedg82_large.jpg","alt":"iPhone Air в космическом чёрном цвете","caption":"Космический чёрный · официальный кадр"}]}},"iphone-17":{"source":"https://www.apple.com/kz/iphone-17/","shared":[{"src":"https://www.apple.com/ecc-shared/iphone-17/images/overview/welcome/hero_startframe__fslo8k8lane6_xlarge.jpg","alt":"Линейка iPhone 17","caption":"Общий официальный кадр"},{"src":"https://www.apple.com/ecc-shared/iphone-17/images/overview/product-viewer/initial__dplc9g66mywm_large.jpg","alt":"iPhone 17, общий вид","caption":"Общий ракурс модели"},{"src":"https://www.apple.com/ecc-shared/iphone-17/images/overview/highlights/ceramic-shield/highlights_ceramic_shield_endframe__b8x1kxkbto6a_large.jpg","alt":"Передняя панель iPhone 17","caption":"Дисплей и Ceramic Shield"}],"colors":{"Лавандовый":[{"src":"https://www.apple.com/v/iphone-17/e/images/overview/product-viewer/colors_lavender__bcaie9a8npj6_large.jpg","alt":"iPhone 17 лавандового цвета","caption":"Лавандовый · официальный кадр"}],"Шалфейный":[{"src":"https://www.apple.com/v/iphone-17/e/images/overview/product-viewer/colors_sage__cr1jt90v1yoi_large.jpg","alt":"iPhone 17 шалфейного цвета","caption":"Шалфейный · официальный кадр"}],"Голубой туман":[{"src":"https://www.apple.com/v/iphone-17/e/images/overview/product-viewer/colors_mist_blue__700uff6zu2qa_large.jpg","alt":"iPhone 17 голубого цвета","caption":"Голубой туман · официальный кадр"}],"Белый":[{"src":"https://www.apple.com/v/iphone-17/e/images/overview/product-viewer/colors_white__979ypubjzdum_large.jpg","alt":"iPhone 17 белого цвета","caption":"Белый · официальный кадр"}],"Чёрный":[{"src":"https://www.apple.com/v/iphone-17/e/images/overview/product-viewer/colors_black__fzuhc3kqvmq2_large.jpg","alt":"iPhone 17 чёрного цвета","caption":"Чёрный · официальный кадр"}]}},"iphone-17e":{"source":"https://www.apple.com/iphone-17e/","shared":[{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/welcome/hero_endframe__eafizd06t6qa_large.jpg","alt":"iPhone 17e, тонкий боковой профиль в нежно-розовом цвете","caption":"Официальный кадр дизайна"},{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/highlights/highlights_design_endframe__crx8inqsi8k2_large.jpg","alt":"Дизайн iPhone 17e","caption":"Дизайн и передняя панель"},{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/highlights/highlights_magsafe_endframe__ec0sz2qsgt4y_large.jpg","alt":"iPhone 17e и зарядка MagSafe","caption":"Зарядка MagSafe"}],"colors":{"Нежно-розовый":[{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/welcome/hero_endframe__eafizd06t6qa_large.jpg","alt":"iPhone 17e нежно-розового цвета","caption":"Нежно-розовый · официальный кадр"}],"Белый":[{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/highlights/highlights_design_endframe__crx8inqsi8k2_large.jpg","alt":"iPhone 17e в белой расцветке","caption":"Белый · кадр из официальной галереи"}],"Чёрный":[{"src":"https://images.apple.com/v/iphone-17e/g/images/overview/highlights/highlights_magsafe_endframe__ec0sz2qsgt4y_large.jpg","alt":"iPhone 17e, тёмная передняя панель","caption":"Чёрный · деталь из официальной галереи"}]}},"iphone-16":{"source":"https://www.apple.com/kz/iphone-16/specs/","shared":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-hero-240909_inline.jpg.large.jpg","alt":"iPhone 16 в ультрамариновом цвете, фронт и задняя панель","caption":"Ультрамарин · официальный кадр"},{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16, боковой профиль и передняя панель","caption":"Боковой профиль"},{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16 во всех пяти цветах","caption":"Официальная линейка расцветок"}],"colors":{"Ультрамарин":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-hero-240909_inline.jpg.large.jpg","alt":"iPhone 16 ультрамаринового цвета","caption":"Ультрамарин · официальный кадр"}],"Бирюзовый":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16, линейка расцветок с бирюзовым вариантом","caption":"Бирюзовый присутствует в официальной линейке"}],"Розовый":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16, линейка расцветок с розовым вариантом","caption":"Розовый присутствует в официальной линейке"}],"Белый":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16, линейка расцветок с белым вариантом","caption":"Белый присутствует в официальной линейке"}],"Чёрный":[{"src":"https://www.apple.com/newsroom/images/2024/09/apple-introduces-iphone-16-and-iphone-16-plus/article/Apple-iPhone-16-finish-lineup-240909_big.jpg.large.jpg","alt":"iPhone 16, линейка расцветок с чёрным вариантом","caption":"Чёрный присутствует в официальной линейке"}]}},"macbook-neo":{"source":"https://www.apple.com/macbook-neo/","shared":[{"src":"https://images.apple.com/v/macbook-neo/b/images/overview/welcome/hero_endframe__c62q483im5si_xlarge.jpg","alt":"MacBook Neo в цитрусовом цвете","caption":"Официальный кадр корпуса"},{"src":"https://www.apple.com/v/macbook-neo/c/images/overview/highlights/highlights_colors_endframe__c5rr2wp9mp0m_large.jpg","alt":"MacBook Neo во всех четырёх расцветках","caption":"Официальная линейка цветов"},{"src":"https://www.apple.com/v/macbook-neo/c/images/overview/design/design_endframe__ds3qdxgq7zki_xlarge.png","alt":"MacBook Neo с разных сторон в четырёх цветах","caption":"Разные ракурсы и расцветки"},{"src":"https://www.apple.com/v/macbook-neo/c/images/specs/charging1__bh73vm3pydbm_large.jpg","alt":"Боковая грань MacBook Neo с USB-C","caption":"Порты и боковая грань"}],"colors":{"Розовый дымка":[{"src":"https://www.apple.com/v/macbook-neo/c/images/overview/design/design_endframe__ds3qdxgq7zki_xlarge.png","alt":"MacBook Neo в розовой дымке в общей линейке","caption":"Розовый дымка · официальный общий кадр"}],"Цитрусовый":[{"src":"https://images.apple.com/v/macbook-neo/b/images/overview/welcome/hero_endframe__c62q483im5si_xlarge.jpg","alt":"MacBook Neo цитрусового цвета","caption":"Цитрусовый · официальный кадр"}],"Индиго":[{"src":"https://www.apple.com/v/macbook-neo/c/images/specs/finish__czy7cev7ongy_large.jpg","alt":"MacBook Neo в цвете индиго в линейке отделок","caption":"Индиго · официальный общий кадр"}],"Серебристый":[{"src":"https://www.apple.com/v/macbook-neo/c/images/specs/finish__czy7cev7ongy_large.jpg","alt":"MacBook Neo в серебристой отделке в линейке цветов","caption":"Серебристый · официальный общий кадр"}]}},"macbook-air":{"source":"https://www.apple.com/macbook-air/","shared":[{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_top_skyblue__eepkvlvjzcia_large.jpg","alt":"MacBook Air, вид сверху","caption":"Официальный вид сверху"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_side_silver__bdptx3rkr9ua_large.jpg","alt":"MacBook Air, боковой профиль","caption":"Официальный боковой профиль"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_magsafe_midnight__d7pgfcooswmu_large.jpg","alt":"MacBook Air, разъём MagSafe","caption":"Порт MagSafe"}],"colors":{"Небесно-голубой":[{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_top_skyblue__eepkvlvjzcia_large.jpg","alt":"MacBook Air Небесно-голубой","caption":"MacBook Air · Небесно-голубой · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_side_skyblue__dtyt9gw4nfiq_large.jpg","alt":"MacBook Air Небесно-голубой","caption":"MacBook Air · Небесно-голубой · официальный ракурс"}],"Серебристый":[{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_top_silver__dcf8hwixw2uu_large.jpg","alt":"MacBook Air Серебристый","caption":"MacBook Air · Серебристый · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_side_silver__bdptx3rkr9ua_large.jpg","alt":"MacBook Air Серебристый","caption":"MacBook Air · Серебристый · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_magsafe_silver__cs8q03j5sve6_large.jpg","alt":"MacBook Air Серебристый","caption":"MacBook Air · Серебристый · официальный ракурс"}],"Сияющая звезда":[{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_top_starlight__dtojfd6ibywm_large.jpg","alt":"MacBook Air Сияющая звезда","caption":"MacBook Air · Сияющая звезда · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_side_starlight__b5hvw5hkpjau_large.jpg","alt":"MacBook Air Сияющая звезда","caption":"MacBook Air · Сияющая звезда · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_magsafe_starlight__zdcyiyigbpue_large.jpg","alt":"MacBook Air Сияющая звезда","caption":"MacBook Air · Сияющая звезда · официальный ракурс"}],"Полночь":[{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_top_midnight__fvf2p6124tqq_large.jpg","alt":"MacBook Air Полночь","caption":"MacBook Air · Полночь · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_side_midnight__flnancj2vlme_large.jpg","alt":"MacBook Air Полночь","caption":"MacBook Air · Полночь · официальный ракурс"},{"src":"https://www.apple.com/v/macbook-air/z/images/overview/design/color/design_magsafe_midnight__d7pgfcooswmu_large.jpg","alt":"MacBook Air Полночь","caption":"MacBook Air · Полночь · официальный ракурс"}]}},"macbook-pro":{"source":"https://www.apple.com/kz/macbook-pro/","shared":[{"src":"https://www.apple.com/v/macbook-pro/aw/images/overview/welcome/hero_endframe__fwev9ebh42mq_xlarge.jpg","alt":"MacBook Pro, официальный главный кадр","caption":"Официальный кадр модели"},{"src":"https://www.apple.com/ecc-shared/macbook-pro/images/overview/back2back_large.png","alt":"MacBook Pro, вид спереди и сзади","caption":"Два ракурса корпуса"},{"src":"https://www.apple.com/ecc-shared/macbook-pro/images/overview/icon2up_large.png","alt":"MacBook Pro, боковые порты","caption":"Порты и толщина корпуса"}],"colors":{"Чёрный космос":[{"src":"https://www.apple.com/v/macbook-pro/aw/images/overview/welcome/hero_endframe__fwev9ebh42mq_xlarge.jpg","alt":"MacBook Pro в чёрном космосе","caption":"Чёрный космос · официальный кадр"}],"Серебристый":[{"src":"https://www.apple.com/ecc-shared/macbook-pro/images/overview/back2back_large.png","alt":"MacBook Pro в серебристом цвете","caption":"Серебристый · официальный кадр в общей подборке"}]}},"imac":{"source":"https://www.apple.com/kz/imac/","shared":[{"src":"https://www.apple.com/ecc-shared/imac/images/overview/welcome/welcome_hero__f23bdvt2rzam_xlarge.jpg","alt":"iMac в семи цветах","caption":"Официальная линейка iMac"},{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_blue__bshbmf5v5rki_xlarge.jpg","alt":"iMac синего цвета","caption":"Синий · официальный ракурс"},{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_orange__f89ippcfm62q_xlarge.jpg","alt":"iMac оранжевого цвета","caption":"Оранжевый · официальный ракурс"}],"colors":{"Синий":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_blue__bshbmf5v5rki_xlarge.jpg","alt":"iMac в цвете Синий","caption":"iMac · Синий · официальный кадр"}],"Фиолетовый":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_purple__cyowkzb9ouaa_xlarge.jpg","alt":"iMac в цвете Фиолетовый","caption":"iMac · Фиолетовый · официальный кадр"}],"Розовый":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_pink__dqtexhnsnm6a_xlarge.jpg","alt":"iMac в цвете Розовый","caption":"iMac · Розовый · официальный кадр"}],"Оранжевый":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_orange__f89ippcfm62q_xlarge.jpg","alt":"iMac в цвете Оранжевый","caption":"iMac · Оранжевый · официальный кадр"}],"Жёлтый":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_yellow__fhckfv6xx8yi_xlarge.jpg","alt":"iMac в цвете Жёлтый","caption":"iMac · Жёлтый · официальный кадр"}],"Зелёный":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_green__g2nykdik58qe_xlarge.jpg","alt":"iMac в цвете Зелёный","caption":"iMac · Зелёный · официальный кадр"}],"Серебристый":[{"src":"https://www.apple.com/v/imac/v/images/overview/closer-look/colors_pf_silver__ca050r3wnpsi_xlarge.jpg","alt":"iMac в цвете Серебристый","caption":"iMac · Серебристый · официальный кадр"}]}},"mac-mini":{"source":"https://www.apple.com/kz/mac-mini/","shared":[{"src":"https://www.apple.com/v/mac-mini/aa/images/overview/welcome/welcome_hero__ckmy0qsqi8ia_large.jpg","alt":"Mac mini, фронтальный ракурс","caption":"Официальный главный кадр"},{"src":"https://www.apple.com/v/mac-mini/aa/images/overview/bento-gallery/2d_pf__en2v80tcytua_xlarge.jpg","alt":"Mac mini, вид спереди и порты","caption":"Передняя панель и порты"},{"src":"https://www.apple.com/v/mac-mini/aa/images/overview/bento-gallery/2d_pb_hand__crjyfo1248wi_xlarge.jpg","alt":"Mac mini сзади в руке","caption":"Задняя панель и компактный корпус"}],"colors":{}},"mac-studio":{"source":"https://www.apple.com/kz/mac-studio/","shared":[{"src":"https://www.apple.com/v/mac-studio/m/images/overview/hero/static_front__fmvxob6uyxiu_large.jpg","alt":"Mac Studio, фронтальная панель","caption":"Фронтальный ракурс"},{"src":"https://www.apple.com/v/mac-studio/m/images/overview/hero/static_back__dx1rvyhaaxsi_large.jpg","alt":"Mac Studio, задняя панель с портами","caption":"Вид сзади и порты"},{"src":"https://www.apple.com/v/mac-studio/m/images/overview/design/form/fits_in_hw__h21te5w61ze6_large.jpg","alt":"Mac Studio под монитором Studio Display","caption":"Mac Studio в рабочей системе"}],"colors":{}},"studio-display":{"source":"https://www.apple.com/kz/studio-display/","shared":[{"src":"https://www.apple.com/v/studio-display/f/images/overview/hero/static__bntadi3c3hde_large.jpg","alt":"Studio Display, вид спереди","caption":"Официальный главный ракурс"},{"src":"https://www.apple.com/v/studio-display/f/images/overview/hero/hardware__c3gyf06xrno2_large.jpg","alt":"Studio Display с выключенным экраном","caption":"Корпус и подставка"},{"src":"https://www.apple.com/ecc-shared/studio-display/images/overview/gallery/gallery_anti_reflective__fz7k8r78vwq6_large.jpg","alt":"Studio Display рядом с MacBook в рабочем процессе","caption":"Дисплей в рабочем окружении"}],"colors":{}},"studio-display-xdr":{"source":"https://www.apple.com/kz/studio-display-xdr/","shared":[{"src":"https://www.apple.com/v/studio-display-xdr/b/images/overview/welcome/hero_endframe__e9f8zohdmimy_large.jpg","alt":"Studio Display XDR, фронтальный ракурс","caption":"Официальный главный ракурс"},{"src":"https://www.apple.com/v/studio-display-xdr/b/images/overview/design/design_psl__b9sk7mpkujyq_large.jpg","alt":"Studio Display XDR, вид сбоку на подставку","caption":"Профиль регулируемой подставки"},{"src":"https://www.apple.com/v/studio-display-xdr/b/images/overview/design/design_ports__ghrfnf9ct4i2_large.jpg","alt":"Studio Display XDR, панель портов","caption":"Задняя панель и разъёмы"}],"colors":{}},"ipad-pro":{"source":"https://www.apple.com/kz/ipad-pro/","shared":[{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/space-black/slide_1A__cxvssgdj2v6u_large.jpg","alt":"iPad Pro чёрного космоса с Apple Pencil","caption":"Официальный ракурс с Apple Pencil"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/silver/slide_3A__fmel0mesnxqq_large.jpg","alt":"iPad Pro серебристого цвета","caption":"Официальный ракурс"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/space-black/slide_3B__ghzt16liu1ay_large.jpg","alt":"iPad Pro, боковой профиль","caption":"Тонкий корпус"}],"colors":{"Чёрный космос":[{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/space-black/slide_3A__fmel0mesnxqq_large.jpg","alt":"iPad Pro в чёрном космосе, задняя сторона","caption":"Чёрный космос · официальный кадр"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/space-black/slide_3B__ghzt16liu1ay_large.jpg","alt":"iPad Pro в чёрном космосе, тонкий боковой профиль","caption":"Чёрный космос · профиль"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/space-black/slide_4A__c2suhzbfcl8i_large.jpg","alt":"iPad Pro в чёрном космосе с Magic Keyboard","caption":"Чёрный космос · с аксессуаром"}],"Серебристый":[{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/silver/slide_3A__fmel0mesnxqq_large.jpg","alt":"iPad Pro серебристого цвета","caption":"Серебристый · официальный кадр"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/silver/slide_3B__ghzt16liu1ay_large.jpg","alt":"iPad Pro серебристого цвета сбоку","caption":"Серебристый · профиль"},{"src":"https://images.apple.com/v/ipad-pro/av/images/overview/closer-look/silver/slide_4A__c2suhzbfcl8i_large.jpg","alt":"iPad Pro серебристого цвета с Magic Keyboard","caption":"Серебристый · с аксессуаром"}]}},"ipad-air":{"source":"https://www.apple.com/kz/ipad-air/","shared":[{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/hero/hero_endframe__6gl84bccyaqi_large.png","alt":"iPad Air, официальный главный кадр","caption":"Официальный главный кадр"},{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/all-colors/slide_1A__u8zw91uc6iaq_large.jpg","alt":"iPad Air во всех доступных цветах","caption":"Официальная линейка цветов"},{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/blue/slide_2A__p74br7miwoiq_large.jpg","alt":"iPad Air синего цвета, боковой профиль","caption":"Боковой профиль"}],"colors":{"Синий":[{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/blue/slide_2A__p74br7miwoiq_large.jpg","alt":"iPad Air синего цвета","caption":"Синий · официальный профиль"}],"Фиолетовый":[{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/purple/slide_1A__u8zw91uc6iaq_large.jpg","alt":"iPad Air фиолетового цвета","caption":"Фиолетовый · официальный кадр"}],"Сияющая звезда":[{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/all-colors/slide_1A__u8zw91uc6iaq_large.jpg","alt":"Цвета iPad Air, включая сияющую звезду","caption":"Сияющая звезда · общая линейка"}],"Серый космос":[{"src":"https://www.apple.com/v/ipad-air/ah/images/overview/closer-look/space-gray/slide_1A__u8zw91uc6iaq_large.jpg","alt":"iPad Air серого космоса","caption":"Серый космос · официальный кадр"}]}},"ipad":{"source":"https://www.apple.com/ipad-11/","shared":[{"src":"https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg","alt":"iPad A16 в синем, розовом, жёлтом и серебристом цветах","caption":"Официальная линейка расцветок"},{"src":"https://www.apple.com/v/ipad-11/d/images/overview/create/audio__dorhhu8bwc66_large.jpg","alt":"iPad A16, экран и боковой профиль синего корпуса","caption":"Официальный ракурс устройства"},{"src":"https://www.apple.com/v/ipad-11/d/images/overview/create/camera__c3ssw0atzvyq_large.jpg","alt":"iPad A16 в жёлтом цвете, экран и боковая грань","caption":"Официальный ракурс устройства"}],"colors":{"Синий":[{"src":"https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg","alt":"iPad синего цвета в линейке A16","caption":"Синий · официальный общий кадр"}],"Розовый":[{"src":"https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg","alt":"iPad розового цвета в линейке A16","caption":"Розовый · официальный общий кадр"}],"Жёлтый":[{"src":"https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg","alt":"iPad жёлтого цвета в линейке A16","caption":"Жёлтый · официальный общий кадр"}],"Серебристый":[{"src":"https://www.apple.com/v/ipad-11/d/images/overview/design/fan__vnl85mt3xzm6_large.jpg","alt":"iPad серебристого цвета в линейке A16","caption":"Серебристый · официальный общий кадр"}]}},"ipad-mini":{"source":"https://www.apple.com/kz/ipad-mini/","shared":[{"src":"https://www.apple.com/v/ipad-mini/v/images/overview/hero/landscape__gxui1v022sae_large.png","alt":"iPad mini в руке, альбомная ориентация","caption":"Официальный главный кадр"},{"src":"https://www.apple.com/v/ipad-mini/v/images/overview/hero/fan__mub6p4ua0t2y_large.jpg","alt":"iPad mini в четырёх расцветках","caption":"Официальная линейка цветов"},{"src":"https://www.apple.com/v/ipad-mini/v/images/overview/design/colors__ed8x8u1yg6uu_large.jpg","alt":"Цвета корпуса iPad mini","caption":"Официальная подборка цветов"}],"colors":{}},"watch-series-11":{"source":"https://www.apple.com/kz/apple-watch-series-11/","shared":[{"src":"https://www.apple.com/v/apple-watch-series-11/c/images/overview/product-viewer/product_landing_endframe__eaytrp6zz6c2_large.jpg","alt":"Apple Watch Series 11 в розовом золоте","caption":"Официальный кадр корпуса"},{"src":"https://www.apple.com/v/apple-watch-series-11/c/images/overview/highlights/highlights_glass_endframe__f39nueq3bfiy_large.jpg","alt":"Дисплей Apple Watch Series 11","caption":"Официальный кадр дисплея"},{"src":"https://www.apple.com/ecc-shared/apple-watch-series-11/images/overview/highlights/highlights_sleep_score__dl1y2j6kkouq_large.jpg","alt":"Apple Watch Series 11 и функции сна","caption":"Официальный кадр функций"}],"colors":{}},"watch-se-3":{"source":"https://www.apple.com/kz/apple-watch-se-3/","shared":[{"src":"https://www.apple.com/v/apple-watch-se-3/b/images/overview/highlights/highlights_always_on__f4gfjwfcdl26_large.jpg","alt":"Apple Watch SE 3, постоянно включённый дисплей","caption":"Официальный кадр дисплея"},{"src":"https://www.apple.com/v/apple-watch-se-3/b/images/overview/highlights/highlights_sleep_score__gg1jx7w3zfee_large.jpg","alt":"Apple Watch SE 3 и оценка сна","caption":"Официальный кадр функций сна"},{"src":"https://www.apple.com/ecc-shared/apple-watch-se-3/images/overview/highlights/highlights_sensor__b624ls8kmtiu_large.jpg","alt":"Датчики Apple Watch SE 3","caption":"Официальный кадр датчиков"}],"colors":{}},"watch-ultra-3":{"source":"https://www.apple.com/kz/apple-watch-ultra-3/","shared":[{"src":"https://www.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/welcome/hero_endframe__e4ls9pihykya_large.jpg","alt":"Apple Watch Ultra 3, титановый корпус","caption":"Официальный главный кадр"},{"src":"https://images.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/product-viewer/product_landing__d0d4mw4gk282_large.jpg","alt":"Apple Watch Ultra 3, вид под углом","caption":"Официальный ракурс часов"},{"src":"https://images.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/product-viewer/product_finishes_titanium_black__eli4j24zkyi6_large.jpg","alt":"Apple Watch Ultra 3, чёрный титан","caption":"Чёрный титан · официальный кадр"},{"src":"https://images.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/highlights/highlights_running_endframe__2zvbvddxn0ie_large.jpg","alt":"Apple Watch Ultra 3 во время тренировки","caption":"Официальный кадр спортивных функций"}],"colors":{"Натуральный титан":[{"src":"https://www.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/welcome/hero_endframe__e4ls9pihykya_large.jpg","alt":"Apple Watch Ultra 3 натуральный титан","caption":"Натуральный титан · официальный кадр"}],"Чёрный титан":[{"src":"https://images.apple.com/ecc-shared/apple-watch-ultra-3/images/overview/product-viewer/product_finishes_titanium_black__eli4j24zkyi6_large.jpg","alt":"Apple Watch Ultra 3 чёрный титан","caption":"Чёрный титан · официальный кадр"}]}},"airpods-4":{"source":"https://www.apple.com/kz/airpods-4/","shared":[{"src":"https://www.apple.com/v/airpods-4/b/images/overview/media-card/media_lifestyle__cyk4qt05xic2_xlarge.jpg","alt":"AirPods 4 в использовании","caption":"Официальное фото продукта"},{"src":"https://www.apple.com/v/airpods-4/b/images/overview/bento-gallery/bento_case_open__63kccmu775u6_xlarge.jpg","alt":"Открытый футляр AirPods 4","caption":"Официальный вид футляра"},{"src":"https://www.apple.com/v/airpods-4/b/images/overview/bento-gallery/bento_case_close__f0fhueeeoy2q_xlarge.jpg","alt":"Закрытый футляр AirPods 4","caption":"Официальный вид футляра"}],"colors":{}},"airpods-4-anc":{"source":"https://www.apple.com/kz/airpods-4/","shared":[{"src":"https://www.apple.com/v/airpods-4/b/images/overview/media-card/media_lifestyle__cyk4qt05xic2_xlarge.jpg","alt":"AirPods 4 с ANC в использовании","caption":"Официальное фото модели AirPods 4"},{"src":"https://www.apple.com/v/airpods-4/b/images/overview/bento-gallery/bento_case_open__63kccmu775u6_xlarge.jpg","alt":"Футляр AirPods 4 с ANC, открытый","caption":"Официальный вид футляра"},{"src":"https://www.apple.com/v/airpods-4/b/images/overview/bento-gallery/bento_case_close__f0fhueeeoy2q_xlarge.jpg","alt":"Футляр AirPods 4 с ANC, закрытый","caption":"Официальный вид футляра"}],"colors":{}},"airpods-pro-3":{"source":"https://www.apple.com/kz/airpods-pro/","shared":[{"src":"https://www.apple.com/v/airpods-pro/q/images/overview/welcome/hero__b0eal3mn03ua_large.jpg","alt":"AirPods Pro 3, официальный главный кадр","caption":"Официальный кадр продукта"},{"src":"https://www.apple.com/v/airpods-pro/q/images/overview/product-viewer/closer_look_initial__cksqga5hm77m_large.jpg","alt":"AirPods Pro 3, детальный ракурс","caption":"Детальный вид наушников"},{"src":"https://www.apple.com/ecc-shared/airpods-pro/images/overview/highlights/highlights_heart_rate__emqj469iyfsm_large.jpg","alt":"AirPods Pro 3 и экран измерения пульса во время тренировки","caption":"Официальный кадр функции измерения пульса"}],"colors":{}},"airpods-max":{"source":"https://www.apple.com/kz/airpods-max/","shared":[{"src":"https://www.apple.com/v/airpods-max/k/images/overview/welcome/max-loop_startframe__c0vn1ukmh7ma_xlarge.jpg","alt":"AirPods Max, полноразмерные наушники","caption":"Официальный главный кадр"},{"src":"https://www.apple.com/v/airpods-max/k/images/overview/media-card/intelligent_features_static__d8bllbro7xyu_xlarge.jpg","alt":"AirPods Max, интеллектуальные функции","caption":"Официальный кадр функций"},{"src":"https://www.apple.com/v/airpods-max/k/images/overview/media-card/colors_static__vc9xxywyt4ya_xlarge.jpg","alt":"AirPods Max во всех расцветках","caption":"Официальная линейка цветов"}],"colors":{}},"apple-tv-4k":{"source":"https://www.apple.com/shop/buy-tv/apple-tv-4k/","shared":[{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/appletv-witb-tv-202610?.v=elBpUElnRks1a0lrcTZVbU5HT3hpWGtEbkRPQ3FKSTJ3ZzN3RU56UXN0M2J1L1VUTk5hTW55R2trYWNsd1JneVZWM3ExUUNPNmZ1MzB4TDNsS1puNEpBamljUU5HcndiRUdxekRTNW5MQUk&fmt=jpeg&hei=784&qlt=90&wid=478","alt":"Apple TV 4K, корпус","caption":"Официальное фото корпуса"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/appletv-witb-remote-202610?.v=c0Z2a3FSTjAzQ1VTMTB5YTZsM3lGRTJSQitNdkFvbU94NHRkWGtJQU10RHlkNWZPL0M3M1ZCRmt1R2pMeTF2dGdsbGZlRHV0Q3JlbHJxWXRlWjZpMm0zSTFNKzBqdkg4bGRHZlFDU0ErZkU&fmt=jpeg&hei=784&qlt=90&wid=198","alt":"Siri Remote для Apple TV 4K","caption":"Официальное фото пульта"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/appletv-witb-power-202610_GEO_US?.v=M21CODdoeFU4V2VXcVl3NzFsVmxkTER6MmtMWGhsUEpCTUpjQWV1MXd6Y2hDZDgvVVRXYnZjS1FiK1hKR3JqbWJGcXNRQnFCV0w3WVRjTExvdm1ic2J5NERZelRuR3laTG9tMFE5NFpwUVQrNmVjbmk5c1V4VVk2VEt3TGcxekg&fmt=jpeg&hei=784&qlt=90&wid=260","alt":"Кабель питания в комплекте Apple TV 4K","caption":"Официальное изображение комплектного кабеля"}],"colors":{}},"apple-pencil-pro":{"source":"https://www.apple.com/apple-pencil/","shared":[{"src":"https://www.apple.com/v/apple-pencil/ah/images/overview/pro/hero__cwrg2eertpyu_large.jpg","alt":"Apple Pencil Pro в руке художника","caption":"Официальный кадр Apple Pencil Pro"},{"src":"https://www.apple.com/v/apple-pencil/ah/images/overview/pro/ipad_pro__c98o6nnqywmu_large.png","alt":"Apple Pencil Pro рядом с iPad Pro","caption":"Официальный кадр с iPad"},{"src":"https://www.apple.com/v/apple-pencil/ah/images/overview/pro/gallery/barrel-roll_startframe__dqigrfd61geq_large.jpg","alt":"Работа с Apple Pencil Pro","caption":"Официальный кадр функции"}],"colors":{}},"magic-keyboard-ipad":{"source":"https://www.apple.com/kz/ipad-keyboards/","shared":[{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-pro-splitter-202405?.v=YTRXc0hNbkx4TjlCbDlpQ3BsWGQwbVJidEVVV1QxNEJtOVdzTmdrM1hHWVlRajNOcGg2eEhCdGxDY210a2RYYmcwYURURmY4SGZTamo4SDhjMUJmN1l5N1duTEIzeXZtL3RMRXlmSFlvcXRBU25Ob2N5dVQyQmxkN0IyWWVHdW0&fmt=png-alpha&hei=800&wid=896","alt":"Magic Keyboard for iPad Pro, чёрная, вид сверху","caption":"Чёрная Magic Keyboard для iPad Pro"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-ipad-air-202503_GEO_US?.v=WVcyNm4yR2FoRmVZYlBaOWF4Mkk3K0NxNHJZZGU4TW1ORlNCc1JSZ05nSFhGenVtZGY3aE5SemR2Z3BGa0NXUy9MRW8wNWY5K0VJMXhBd1RKR1lzUWhqMXJDdGREVnlXQ3VuQlBoUjJJQnBoRGlJYnp3K2tvcnpoOURERUhIN28&fmt=png-alpha&hei=800&wid=896","alt":"Magic Keyboard для iPad Air, вид спереди","caption":"Magic Keyboard для iPad Air"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-folio-splitter-202405?.v=c1VvWTdmbXFZbjJVTUpid3AzVGVRSGZHeGZ5UjdzbWdIY00vQytpTndERmJmNHR0SmkyT1VtekRDd1ZKZ2hyR0lrY3FMaEwvMWU1VzlVVVIyeWRCU3QxKzlNMXBkSkZNZ0oxNE5TYWZJZnN4MklOR05kQVpuOTcrRmZubTNMNko&fmt=png-alpha&hei=800&wid=896","alt":"Magic Keyboard Folio, белая, с iPad","caption":"Белая клавиатура Folio для iPad"}],"colors":{"Чёрный":[{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-pro-splitter-202405?.v=YTRXc0hNbkx4TjlCbDlpQ3BsWGQwbVJidEVVV1QxNEJtOVdzTmdrM1hHWVlRajNOcGg2eEhCdGxDY210a2RYYmcwYURURmY4SGZTamo4SDhjMUJmN1l5N1duTEIzeXZtL3RMRXlmSFlvcXRBU25Ob2N5dVQyQmxkN0IyWWVHdW0&fmt=png-alpha&hei=800&wid=896","alt":"Чёрная Magic Keyboard для iPad Pro","caption":"Чёрный цвет · официальное изображение Apple"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-ipad-air-202503_GEO_US?.v=WVcyNm4yR2FoRmVZYlBaOWF4Mkk3K0NxNHJZZGU4TW1ORlNCc1JSZ05nSFhGenVtZGY3aE5SemR2Z3BGa0NXUy9MRW8wNWY5K0VJMXhBd1RKR1lzUWhqMXJDdGREVnlXQ3VuQlBoUjJJQnBoRGlJYnp3K2tvcnpoOURERUhIN28&fmt=png-alpha&hei=800&wid=896","alt":"Чёрная Magic Keyboard для iPad Air","caption":"Чёрная клавиатура · официальный кадр"}],"Белый":[{"src":"https://www.apple.com/v/ipad-keyboards/q/images/overview/selector/selector_hero__wr1in0es9bmu_large.jpg","alt":"Белая и чёрная Magic Keyboard для iPad в общей официальной композиции","caption":"Белый цвет показан в официальной композиции Apple"},{"src":"https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/magic-keyboard-folio-splitter-202405?.v=c1VvWTdmbXFZbjJVTUpid3AzVGVRSGZHeGZ5UjdzbWdIY00vQytpTndERmJmNHR0SmkyT1VtekRDd1ZKZ2hyR0lrY3FMaEwvMWU1VzlVVVIyeWRCU3QxKzlNMXBkSkZNZ0oxNE5TYWZJZnN4MklOR05kQVpuOTcrRmZubTNMNko&fmt=png-alpha&hei=800&wid=896","alt":"Белая Magic Keyboard Folio с iPad","caption":"Белая клавиатура · официальный кадр семейства"}]}}};
+
+    const CATEGORY_NAMES = {all:'Все товары',iphone:'iPhone',mac:'Mac',ipad:'iPad',watch:'Apple Watch',audio:'AirPods',home:'Дом',accessories:'Аксессуары'};
+    const CART_KEY = 'appleStoreTemplateCartV1';
+    let cart = readCart();
+    let activeCategory = 'all';
+    let searchTerm = '';
+    let sortMode = 'featured';
+    let currentConfig = {};
+    let toastTimer;
+
+    function readCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch(e) { return []; } }
+    function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartCount(); }
+    function updateCartCount(){ const node=document.getElementById('cartCount'); if(node) node.textContent=cart.reduce((s,x)=>s+x.qty,0); }
+    function money(value){ return new Intl.NumberFormat(STORE_CONFIG.locale,{style:'currency',currency:STORE_CONFIG.currency,maximumFractionDigits:0}).format(value); }
+    function priceLabel(p){ return typeof p.priceKZT==='number' ? money(p.priceKZT) : 'Цена по запросу'; }
+    function escapeHTML(value){ return String(value ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function findProduct(id){ return PRODUCTS.find(p=>p.id===id); }
+    function showToast(message){ const t=document.getElementById('toast'); if(!t)return; t.textContent=message; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400); }
+    function route(){ const raw=location.hash.replace(/^#\/?/,''); const [path,query='']=raw.split('?'); const parts=path.split('/').filter(Boolean); return {page:parts[0]||'home',id:parts[1]||'',params:new URLSearchParams(query)}; }
+    function artClass(type){ return ({phone:'device-phone',tablet:'device-tablet',laptop:'device-laptop',watch:'device-watch',earbuds:'device-earbuds',headphones:'device-headphones',desktop:'device-desktop',display:'device-laptop',accessory:'device-desktop'})[type] || 'device-desktop'; }
+    function artHTML(p, large=false){ const type=artClass(p.type); return `<div class="${type}">${p.type==='watch'?'<i></i>':''}</div>`; }
+    function galleryImagesFor(p,color=currentConfig?.color){
+      const gallery=OFFICIAL_GALLERIES[p?.id]; if(!gallery)return [];
+      const specific=(color && gallery.colors?.[color]) || [];
+      const combined=[...specific,...(gallery.shared||[])];
+      const seen=new Set();
+      return combined.filter(x=>x?.src&&!seen.has(x.src)&&seen.add(x.src)).slice(0,8);
+    }
+    function galleryNoteFor(p,color){
+      const gallery=OFFICIAL_GALLERIES[p?.id];
+      if(!gallery)return 'Откройте официальный сайт Apple для просмотра изображений.';
+      if(color && gallery.colors?.[color]?.length) return `Показаны официальные изображения для выбранного цвета «${color}» и дополнительные ракурсы модели.`;
+      return `Для цвета «${color||'—'}» Apple не предоставляет отдельную подборку ракурсов в этой галерее. Ниже — оригинальные изображения той же модели; выбранный оттенок применяется к 3D-корпусу.`;
+    }
+    function galleryHTML(p,color=currentConfig?.color){
+      const imgs=galleryImagesFor(p,color); const first=imgs[0];
+      if(!first)return `<section class="official-gallery"><div class="gallery-empty">Фотографии временно недоступны. <a href="${escapeHTML(p.specUrl)}" target="_blank" rel="noopener">Открыть Apple ↗</a></div></section>`;
+      return `<section class="official-gallery" id="officialGallery"><div class="gallery-heading"><div><p class="eyebrow">ОФИЦИАЛЬНАЯ ГАЛЕРЕЯ APPLE</p><strong>${escapeHTML(p.name)}</strong></div><span>${imgs.length} фото</span></div><div class="gallery-stage"><img id="galleryMainImage" src="${escapeHTML(first.src)}" alt="${escapeHTML(first.alt)}" fetchpriority="high" referrerpolicy="no-referrer"><div class="gallery-image-caption" id="galleryCaption">${escapeHTML(first.caption)}</div><a class="gallery-source" href="${escapeHTML(OFFICIAL_GALLERIES[p.id].source)}" target="_blank" rel="noopener">Источник Apple ↗</a></div><div class="gallery-thumbs">${imgs.map((im,i)=>`<button class="gallery-thumb ${i===0?'active':''}" type="button" data-gallery-index="${i}" aria-label="Фото ${i+1}"><img src="${escapeHTML(im.src)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div><p class="gallery-note" id="galleryNote">${escapeHTML(galleryNoteFor(p,color))}</p></section>`;
+    }
+    function productPictureHTML(p,color){
+      const img=galleryImagesFor(p,color)[0];
+      if(!img)return `<div class="product-picture-placeholder">${escapeHTML(p.name)}</div>`;
+      return `<img class="product-real-photo" src="${escapeHTML(img.src)}" alt="${escapeHTML(img.alt)}" loading="lazy" referrerpolicy="no-referrer">`;
+    }
+    function bindGallery(p){
+      const root=document.getElementById('officialGallery'); if(!root)return;
+      root.addEventListener('click',e=>{
+        const btn=e.target.closest('[data-gallery-index]'); if(!btn)return;
+        const imgs=galleryImagesFor(p,currentConfig.color); const idx=Number(btn.dataset.galleryIndex); const img=imgs[idx]; if(!img)return;
+        const main=root.querySelector('#galleryMainImage'); if(main){main.src=img.src;main.alt=img.alt;}
+        const caption=root.querySelector('#galleryCaption');if(caption)caption.textContent=img.caption;
+        root.querySelectorAll('[data-gallery-index]').forEach(x=>x.classList.toggle('active',x===btn));
+      });
+    }
+    function updateProductGallery(p,color){
+      const root=document.getElementById('officialGallery'); if(!root)return;
+      const html=galleryHTML(p,color); root.outerHTML=html; bindGallery(p);
+    }
+
+    function renderHome(){
+      const featured=['iphone-17-pro','macbook-air','ipad-pro','watch-ultra-3','airpods-pro-3','macbook-neo'].map(findProduct).filter(Boolean);
+      return `<section class="hero"><div class="container"><div class="hero-panel"><div><p class="eyebrow">Новая глава технологий</p><h1>Всё лучшее.<br>В одном месте.</h1><p class="hero-copy">Выбирайте устройство под свой ритм жизни. Сравнивайте конфигурации, цвета и характеристики в одном минималистичном каталоге.</p><a class="button" href="#/catalog">Перейти в каталог <span>→</span></a></div><div class="hero-art"><div class="hero-orbit"></div><div class="hero-device"></div><div class="hero-shadow"></div></div></div></div></section>
+      <section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Подберите своё устройство</p><h2>Исследуйте линейку.</h2></div><a class="small-link" href="#/catalog">Весь каталог →</a></div><div class="category-grid">${Object.entries(CATEGORY_NAMES).filter(([k])=>k!=='all').map(([k,v])=>`<a class="category-card" href="#/catalog?cat=${k}"><div class="category-icon">${categoryIcon(k)}</div><span>${v}</span></a>`).join('')}</div></div></section>
+      <section class="section"><div class="container"><div class="feature-grid"><div class="feature-card dark"><p class="eyebrow">Для больших идей</p><h3>MacBook Pro</h3><p>Производительность для сложных задач, творчества и профессиональной работы.</p><a class="button ghost" href="#/product/macbook-pro">Подробнее →</a><div class="visual"><div class="mini-laptop"><div class="screen"></div><div class="base"></div></div></div></div><div class="feature-card"><p class="eyebrow">Тонкость. Лёгкость. Мощность.</p><h3>iPhone Air</h3><p>Изящный дизайн и возможности, которые всегда рядом.</p><a class="button ghost" href="#/product/iphone-air">Подробнее →</a><div class="feature-phone"></div></div></div></div></section>
+      <section class="section"><div class="container"><div class="section-head"><div><p class="eyebrow">Выбор редакции</p><h2>Популярные устройства.</h2></div><p>Подробные характеристики и 3D-просмотр доступны в карточке товара.</p></div><div class="product-grid">${featured.slice(0,3).map(productCard).join('')}</div></div></section>
+      <section class="section"><div class="container"><div class="trust-strip"><div class="trust-item"><div>◉</div><strong>Подробные конфигурации</strong><span>Память, размер, цвет и варианты подключения.</span></div><div class="trust-item"><div>◇</div><strong>Интерактивный 3D</strong><span>Вращайте модель устройства и рассматривайте форму.</span></div><div class="trust-item"><div>⌁</div><strong>Удобное оформление</strong><span>Корзина и форма заказа с данными доставки.</span></div></div></div></section>`;
+    }
+    function categoryIcon(k){
+      const icons={iphone:'▯',mac:'▱',ipad:'▭',watch:'◷',audio:'◖',home:'⌂',accessories:'✧'};
+      return `<span style="font-size:34px;font-weight:300;line-height:1">${icons[k]||'◇'}</span>`;
+    }
+    function productCard(p){
+      const kicker=CATEGORY_NAMES[p.category]||'Apple';
+      return `<article class="product-card"><a href="#/product/${p.id}" aria-label="Открыть ${escapeHTML(p.name)}"><div class="product-art"><span class="art-label">${escapeHTML(kicker)}</span>${productPictureHTML(p)}</div></a><div class="product-info"><div class="product-kicker">${escapeHTML(p.label)}</div><h3><a href="#/product/${p.id}">${escapeHTML(p.name)}</a></h3><p>${escapeHTML(p.desc)}</p><div class="product-bottom"><div><div class="price">${escapeHTML(priceLabel(p))}</div><div class="price-note">${p.priceKZT==null?'Стоимость уточняется':''}</div></div><a class="small-link" href="#/product/${p.id}">Подробнее →</a></div></div></article>`;
+    }
+    function renderCatalog(params){
+      activeCategory=params.get('cat')||'all'; searchTerm=params.get('q')||'';
+      let list=PRODUCTS.filter(p=>(activeCategory==='all'||p.category===activeCategory) && (p.name+' '+p.desc+' '+p.chip).toLowerCase().includes(searchTerm.toLowerCase()));
+      if(sortMode==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+      if(sortMode==='price') list.sort((a,b)=>(a.priceKZT??Infinity)-(b.priceKZT??Infinity));
+      return `<div class="container"><div class="page-intro"><p class="eyebrow">Каталог устройств и аксессуаров</p><h1>Выберите своё.</h1><p>Актуальная подборка линеек Apple для рынка Казахстана. Наличие уточняйте у продавца.</p></div><div class="catalog-toolbar"><div class="filters">${Object.entries(CATEGORY_NAMES).map(([k,v])=>`<button class="filter-chip ${activeCategory===k?'active':''}" data-category="${k}">${v}</button>`).join('')}</div><div class="search-sort"><input class="search-box" id="searchInput" type="search" placeholder="Поиск устройства" value="${escapeHTML(searchTerm)}"><select class="sort-select" id="sortSelect"><option value="featured" ${sortMode==='featured'?'selected':''}>По подборке</option><option value="name" ${sortMode==='name'?'selected':''}>По названию</option><option value="price" ${sortMode==='price'?'selected':''}>Сначала дешевле</option></select></div></div><div class="product-grid" id="catalogGrid">${list.length?list.map(productCard).join(''):'<div class="empty-state">Ничего не найдено. Попробуйте изменить запрос или категорию.</div>'}</div><div class="notice">Каталог собран по линейкам, представленным на странице Apple для Казахстана и официальным страницам технических характеристик. У реселлеров могут быть другие модели, комплектации и цвета. Цены не подставлены автоматически: внесите ваши розничные цены в массив PRODUCTS.</div></div>`;
+    }
+    function defaultConfig(p){
+      const c={};
+      if(p.sizes?.length)c.size=p.sizes[0];
+      if(p.storage?.length)c.storage=p.storage[0];
+      if(p.ram?.length)c.ram=p.ram[0];
+      if(p.chip?.includes('/'))c.chip=p.chip.split('/')[0].trim();
+      if(p.colors?.length)c.color=p.colors[0][0];
+      if(p.connectivity?.length)c.connectivity=p.connectivity[0];
+      return c;
+    }
+    function optionGroup(title,key,values,selected){ if(!values?.length)return ''; return `<div class="option-group"><div class="option-head"><strong>${title}</strong><span>Выберите вариант</span></div><div class="option-buttons">${values.map(v=>`<button class="option-btn ${selected===v?'selected':''}" data-option="${key}" data-value="${escapeHTML(v)}">${escapeHTML(v)}</button>`).join('')}</div></div>`; }
+    function colorOptions(colors,selected){ if(!colors?.length)return ''; return `<div class="option-group"><div class="option-head"><strong>Цвет</strong><span>${escapeHTML(selected||'')}</span></div><div class="swatches">${colors.map(([name,color])=>`<div class="swatch-wrap"><button class="swatch ${selected===name?'selected':''}" title="${escapeHTML(name)}" aria-label="${escapeHTML(name)}" style="background:${color}" data-option="color" data-value="${escapeHTML(name)}"></button>${escapeHTML(name)}</div>`).join('')}</div></div>`; }
+    function renderProduct(id){
+      const p=findProduct(id); if(!p)return `<div class="container"><div class="empty-state">Товар не найден. <a class="small-link" href="#/catalog">Вернуться в каталог</a></div></div>`;
+      currentConfig=defaultConfig(p); window.currentProductColor=currentConfig.color||null;
+      return `<div class="container"><div class="breadcrumb"><a href="#/catalog">Каталог</a>　/　${escapeHTML(CATEGORY_NAMES[p.category]||'Apple')}　/　${escapeHTML(p.name)}</div><div class="product-detail"><div class="product-media-stack">${galleryHTML(p,currentConfig.color)}<div class="viewer-shell"><div class="viewer-header"><span>ИНТЕРАКТИВНЫЙ ПРОСМОТР</span><span>3D · 360°</span></div><div id="viewer3d"></div><div class="viewer-fallback" id="viewerFallback">${artHTML(p,true)}</div><div class="viewer-caption">Перетаскивайте, чтобы вращать · Колёсико — масштаб</div></div></div><div class="detail-info"><p class="eyebrow">${escapeHTML(p.label)}</p><h1>${escapeHTML(p.name)}</h1><p class="detail-subtitle">${escapeHTML(p.desc)}</p><div class="detail-price" id="detailPrice">${escapeHTML(priceLabel(p))}</div>${optionGroup('Размер / модель','size',p.sizes,currentConfig.size)}${optionGroup('Объём накопителя','storage',p.storage,currentConfig.storage)}${optionGroup('Объединённая память','ram',p.ram,currentConfig.ram)}${optionGroup('Чип','chip',p.chip?.includes('/')?p.chip.split('/').map(x=>x.trim()):[],currentConfig.chip)}${optionGroup('Подключение','connectivity',p.connectivity,currentConfig.connectivity)}${colorOptions(p.colors,currentConfig.color)}<div class="detail-actions"><button class="button" id="addToCart">Добавить в корзину</button><button class="button secondary" id="buyNow">Купить</button></div><p class="hint">Цена и наличие подтверждаются продавцом. Выбранная конфигурация попадёт в корзину.</p><div class="spec-list"><h3>Основные характеристики</h3>${p.specs.map(([a,b])=>`<div class="spec-row"><span>${escapeHTML(a)}</span><span>${escapeHTML(b)}</span></div>`).join('')}<a class="official-link" href="${escapeHTML(p.specUrl)}" target="_blank" rel="noopener">Официальные характеристики Apple ↗</a></div></div></div></div>`;
+    }
+    function configText(config){ return Object.entries(config).map(([k,v])=>`${({size:'Размер',storage:'Память',ram:'ОЗУ',chip:'Чип',connectivity:'Подключение',color:'Цвет'})[k]||k}: ${v}`).join(' · ') || 'Стандартная конфигурация'; }
+    function addProductToCart(p,config){
+      const signature=p.id+'|'+JSON.stringify(config);
+      const found=cart.find(x=>x.signature===signature);
+      if(found)found.qty++;
+      else cart.push({signature,id:p.id,config:{...config},qty:1});
+      saveCart(); showToast('Добавлено в корзину');
+    }
+    function cartItemHTML(item){
+      const p=findProduct(item.id); if(!p)return '';
+      return `<div class="cart-item"><div class="cart-thumb">${productPictureHTML(p,item.config?.color)}</div><div><h3>${escapeHTML(p.name)}</h3><p>${escapeHTML(configText(item.config))}</p><button class="remove-btn" data-remove="${escapeHTML(item.signature)}">Удалить</button></div><div class="cart-item-price">${p.priceKZT==null?'Цена по запросу':money(p.priceKZT)}<br><span class="hint">× ${item.qty}</span></div></div>`;
+    }
+    function getCartTotal(){ let total=0,unknown=false; for(const item of cart){const p=findProduct(item.id); if(!p)continue; if(typeof p.priceKZT==='number')total+=p.priceKZT*item.qty;else unknown=true;} return {total,unknown}; }
+    function renderCart(){
+      if(!cart.length)return `<div class="container"><div class="page-intro"><p class="eyebrow">Ваш выбор</p><h1>Корзина.</h1></div><div class="empty-state"><div style="font-size:34px;margin-bottom:12px">⌑</div><h2 style="color:#1d1d1f">Пока здесь пусто.</h2><p>Добавьте устройство из каталога, чтобы продолжить.</p><a class="button" href="#/catalog">Открыть каталог</a></div></div>`;
+      const {total,unknown}=getCartTotal();
+      return `<div class="container"><div class="page-intro"><p class="eyebrow">Ваш выбор</p><h1>Корзина.</h1><p>${cart.reduce((s,x)=>s+x.qty,0)} товара(ов) в корзине</p></div><div class="cart-layout"><div class="cart-list">${cart.map(cartItemHTML).join('')}</div><aside class="summary-card"><h3>Итого</h3><div class="summary-line"><span>Товары</span><span>${unknown?'Уточняется':money(total)}</span></div><div class="summary-line"><span>Доставка</span><span>Рассчитывается отдельно</span></div><div class="summary-line total"><span>Всего</span><span>${unknown?'После подтверждения':money(total)}</span></div><a class="button" href="#/checkout">Перейти к оформлению</a><p class="hint" style="margin-top:15px">Цены в этом шаблоне не заданы. Укажите прайс в настройках каталога, чтобы показывать сумму заказа.</p></aside></div></div>`;
+    }
+    function renderCheckout(){
+      if(!cart.length)return `<div class="container"><div class="empty-state">Корзина пуста. <a class="small-link" href="#/catalog">Вернуться в каталог</a></div></div>`;
+      const {total,unknown}=getCartTotal();
+      return `<div class="container"><div class="page-intro"><p class="eyebrow">Последний шаг</p><h1>Оформление заказа.</h1><p>Заполните контактные данные и адрес доставки.</p></div><form id="checkoutForm" class="checkout-layout"><div class="checkout-card"><h2>Контактная информация</h2><div class="form-grid"><div class="field"><label for="customerName">Имя и фамилия *</label><input id="customerName" name="name" autocomplete="name" required placeholder="Как к вам обращаться"></div><div class="field"><label for="customerPhone">Телефон *</label><input id="customerPhone" name="phone" type="tel" autocomplete="tel" required placeholder="+7 7XX XXX XX XX" pattern="[+0-9()\\s-]{10,20}"></div><div class="field"><label for="customerEmail">Электронная почта</label><input id="customerEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com"></div><div class="field"><label for="customerCity">Город *</label><input id="customerCity" name="city" required autocomplete="address-level2" placeholder="Например, Алматы"></div><div class="field full"><label for="customerAddress">Адрес доставки *</label><input id="customerAddress" name="address" required autocomplete="street-address" placeholder="Улица, дом, квартира"></div><div class="field full"><label for="customerComment">Комментарий к заказу</label><textarea id="customerComment" name="comment" rows="3" placeholder="Удобное время доставки или дополнительные пожелания"></textarea></div></div><h2 style="margin-top:22px">Доставка</h2><label class="choice-card"><input type="radio" name="delivery" value="Доставка курьером" checked><span><strong>Доставка курьером</strong><br><span class="hint">Срок и стоимость подтвердит менеджер.</span></span></label><label class="choice-card"><input type="radio" name="delivery" value="Самовывоз"><span><strong>Самовывоз</strong><br><span class="hint">Адрес пункта выдачи согласуется после оформления.</span></span></label><h2 style="margin-top:22px">Способ оплаты</h2><label class="choice-card"><input type="radio" name="payment" value="Оплата при получении" checked><span><strong>Оплата при получении</strong><br><span class="hint">Доступность зависит от продавца и города.</span></span></label><label class="choice-card"><input type="radio" name="payment" value="Онлайн-оплата после подтверждения"><span><strong>Онлайн-оплата после подтверждения</strong><br><span class="hint">Платёжная ссылка или защищённая форма должны быть подключены продавцом.</span></span></label><div class="notice">Нажимая «Отправить заказ», вы отправляете заявку продавцу. В демонстрационном режиме данные формы не передаются и не сохраняются. Реальная отправка включается после подключения серверного API.</div><button class="button" type="submit" style="margin-top:18px;width:100%">Отправить заказ</button></div><aside class="summary-card"><h3>Ваш заказ</h3>${cart.map(item=>{const p=findProduct(item.id);return `<div class="summary-line"><span>${escapeHTML(p?.name||item.id)} × ${item.qty}</span><span>${p?.priceKZT==null?'Уточнить':money(p.priceKZT*item.qty)}</span></div>`}).join('')}<div class="summary-line total"><span>Итого</span><span>${unknown?'Уточняется':money(total)}</span></div><p class="hint">Финальная стоимость, наличие и доставка подтверждаются продавцом.</p></aside></form></div>`;
+    }
+    function renderSuccess(){
+      const demo= !STORE_CONFIG.orderEndpoint;
+      return `<div class="container"><div class="success-panel"><div class="success-icon">✓</div><p class="eyebrow">${demo?'Демонстрационный режим':'Заявка отправлена'}</p><h1>${demo?'Форма проверена.':'Спасибо за заказ!'}</h1><p>${demo?'Интерфейс оформления работает, но заявка не была отправлена продавцу: в файле не задан адрес серверного API. Подключите endpoint в STORE_CONFIG.orderEndpoint, чтобы получать реальные заявки.':'Заявка передана продавцу. Менеджер свяжется с вами для подтверждения наличия, цены и доставки.'}</p><a class="button" href="#/catalog">Вернуться в каталог</a></div></div>`;
+    }
+    function render(){
+      const r=route(); const app=document.getElementById('app');
+      document.getElementById('mobileNav')?.classList.remove('open');
+      if(r.page==='home')app.innerHTML=renderHome();
+      else if(r.page==='catalog')app.innerHTML=renderCatalog(r.params);
+      else if(r.page==='product')app.innerHTML=renderProduct(r.id);
+      else if(r.page==='cart')app.innerHTML=renderCart();
+      else if(r.page==='checkout')app.innerHTML=renderCheckout();
+      else if(r.page==='success')app.innerHTML=renderSuccess();
+      else app.innerHTML=renderHome();
+      updateCartCount();
+      if(r.page==='product'){
+        const p=findProduct(r.id);
+        document.getElementById('addToCart')?.addEventListener('click',()=>addProductToCart(p,currentConfig));
+        document.getElementById('buyNow')?.addEventListener('click',()=>{addProductToCart(p,currentConfig);location.hash='/cart';});
+        bindGallery(p);
+        if(window.init3DViewer)window.init3DViewer(p);
+      }
+      if(r.page==='cart'){
+        app.querySelectorAll('[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{cart=cart.filter(x=>x.signature!==btn.dataset.remove);saveCart();render();}));
+      }
+      if(r.page==='catalog'){
+        app.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{activeCategory=btn.dataset.category;location.hash='/catalog'+(activeCategory==='all'?'':`?cat=${activeCategory}`);}));
+        const search=document.getElementById('searchInput');
+        search?.addEventListener('keydown',e=>{if(e.key==='Enter')location.hash='/catalog'+(activeCategory==='all'?'':`?cat=${activeCategory}`)+(search.value?'&q='+encodeURIComponent(search.value):'');});
+        search?.addEventListener('change',()=>{location.hash='/catalog'+(activeCategory==='all'?'':`?cat=${activeCategory}`)+(search.value?'&q='+encodeURIComponent(search.value):'');});
+        document.getElementById('sortSelect')?.addEventListener('change',e=>{sortMode=e.target.value;render();});
+      }
+      if(r.page==='checkout'){
+        document.getElementById('checkoutForm')?.addEventListener('submit',submitOrder);
+      }
+    }
+    function submitOrder(event){
+      event.preventDefault(); const form=event.currentTarget; if(!form.reportValidity())return;
+      const fd=new FormData(form);
+      const order={store:STORE_CONFIG.storeName,createdAt:new Date().toISOString(),customer:{name:fd.get('name'),phone:fd.get('phone'),email:fd.get('email'),city:fd.get('city'),address:fd.get('address'),comment:fd.get('comment')},delivery:fd.get('delivery'),payment:fd.get('payment'),items:cart.map(item=>({productId:item.id,productName:findProduct(item.id)?.name,configuration:item.config,quantity:item.qty})),currency:STORE_CONFIG.currency,total:getCartTotal().total,priceNeedsConfirmation:getCartTotal().unknown};
+      if(STORE_CONFIG.orderEndpoint){
+        const submit=form.querySelector('button[type="submit"]'); submit.disabled=true; submit.textContent='Отправка…';
+        fetch(STORE_CONFIG.orderEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)}).then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);cart=[];saveCart();location.hash='/success';}).catch(err=>{console.error(err);showToast('Не удалось отправить заявку. Проверьте API.');submit.disabled=false;submit.textContent='Отправить заказ';});
+      } else {
+        console.info('DEMO ORDER — проверка формы завершена; персональные данные не сохранены и не отправлены. Подключите STORE_CONFIG.orderEndpoint для реального приёма заявок.');
+        cart=[];saveCart();location.hash='/success';
+      }
+    }
+    window.addEventListener('hashchange',render);
+    document.getElementById('menuToggle')?.addEventListener('click',()=>document.getElementById('mobileNav').classList.toggle('open'));
+    document.getElementById('year').textContent=new Date().getFullYear();
+    updateCartCount(); render();
+
+    // Индикатор подключения к интернету: браузерный флаг плюс реальная проверка HTTPS-запросом.
+    async function checkNetwork(){
+      const el=document.getElementById('networkStatus'); if(!el)return;
+      if(!navigator.onLine){el.classList.add('offline');el.querySelector('span').textContent='Нет сети';return;}
+      try{ await fetch('https://www.apple.com/favicon.ico?check='+Date.now(),{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(4500)}); el.classList.remove('offline');el.querySelector('span').textContent='Онлайн'; }
+      catch(e){ el.classList.add('offline');el.querySelector('span').textContent='Нет соединения'; }
+    }
+    window.addEventListener('online',checkNetwork); window.addEventListener('offline',checkNetwork); checkNetwork();
+  </script>
+
+  <!-- 3D-просмотр: модели создаются из геометрии Three.js, не требуют скачивания 3D-файлов. -->
+  <script type="module">
+    try {
+      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js');
+      const { OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js');
+      const { RoundedBoxGeometry } = await import('https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js');
+      let renderer, scene, camera, controls, frame, activeProductId;
+      const mat=(color,metalness=.2,roughness=.32)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+      function box(parent,w,h,d,material,x=0,y=0,z=0,r=.06){
+        const geo=new RoundedBoxGeometry(w,h,d,4,r); const mesh=new THREE.Mesh(geo,material); mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; parent.add(mesh); return mesh;
+      }
+      function cylinder(parent,r1,r2,h,material,x,y,z,segments=32){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material);mesh.position.set(x,y,z);mesh.castShadow=true;parent.add(mesh);return mesh;}
+      function makePhone(group,color){
+        const frame=mat(color,.78,.22),glass=mat('#11151e',.24,.12),black=mat('#08090c',.25,.18),lens=mat('#141a23',.7,.12),rim=mat('#777e8a',.8,.2);
+        box(group,1.12,2.25,.15,frame,0,0,0,.14); box(group,1.04,2.15,.025,glass,0,0,.09,.12);
+        box(group,.32,.075,.026,black,0,1.0,.112,.035);
+        // Три задние камеры и вспышка.
+        box(group,.42,.55,.04,rim,-.28,.72,-.095,.07);
+        [[-.39,.82],[-.17,.82],[-.28,.60]].forEach(([x,y])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.035,32),lens);l.rotation.x=Math.PI/2;l.position.set(x,y,-.125);group.add(l);});
+        const flash=new THREE.Mesh(new THREE.CircleGeometry(.035,24),mat('#d9dce2',.1,.3));flash.position.set(-.28,.45,-.12);group.add(flash);
+      }
+      function makeTablet(group,color){const frame=mat(color,.7,.23),glass=mat('#11151d',.2,.1);box(group,2.25,1.55,.13,frame,0,0,0,.14);box(group,2.13,1.43,.02,glass,0,0,.078,.1);const cam=new THREE.Mesh(new THREE.CircleGeometry(.035,24),mat('#252b36'));cam.position.set(0,.68,.1);group.add(cam);}
+      function makeLaptop(group,color){const aluminum=mat(color,.78,.25),screen=mat('#11151d',.2,.12),keys=mat('#777b85',.55,.45);box(group,2.45,.12,1.62,aluminum,0,-.55,0,.07);box(group,2.36,1.58,.09,aluminum,0,.28,-.73,.06);box(group,2.21,1.43,.025,screen,0,.29,-.67,.035);box(group,.85,.025,.52,keys,0,-.475,.05,.02);}
+      function makeWatch(group,color){const metal=mat(color,.8,.2),strap=mat('#42444b',.28,.55),screen=mat('#07090e',.2,.12);box(group,.82,1.03,.28,strap,0,.93,0,.28);box(group,.82,1.03,.28,strap,0,-.93,0,.28);box(group,.98,1.05,.35,metal,0,0,0,.22);box(group,.82,.88,.025,screen,0,0,.19,.18);const crown=cylinder(group,.075,.075,.12,metal,.55,.16,0);crown.rotation.z=Math.PI/2;}
+      function makeEarbuds(group){const white=mat('#e8e9ec',.15,.22),dark=mat('#c9cbd1',.2,.25);box(group,1.25,.7,.72,white,0,-.2,0,.25);box(group,1.28,.12,.73,dark,0,.18,0,.06);[-.36,.36].forEach(x=>{const g=new THREE.Group();g.position.set(x,.55,.03);group.add(g);const head=new THREE.Mesh(new THREE.SphereGeometry(.19,24,20),white);head.scale.set(.9,1.05,.75);g.add(head);box(g,.12,.38,.13,white,0,-.22,.02,.06);});}
+      function makeHeadphones(group,color){const band=mat(color,.65,.24),cushion=mat('#373a42',.15,.58);const arc=new THREE.Mesh(new THREE.TorusGeometry(.82,.11,16,64,Math.PI),band);arc.rotation.z=Math.PI;arc.position.y=.15;group.add(arc);[-.82,.82].forEach(x=>{box(group,.42,.92,.4,band,x,-.48,0,.17);box(group,.34,.72,.45,cushion,x,-.48,.04,.15);});}
+      function makeDesktop(group,color){const shell=mat(color,.72,.24),dark=mat('#1e222b',.3,.25);box(group,1.55,1.12,.55,shell,0,0,0,.22);box(group,.82,.55,.018,dark,0,.05,.285,.08);}
+      function makeDisplay(group,color){const shell=mat(color,.8,.22),screen=mat('#182039',.18,.12);box(group,2.5,1.62,.12,shell,0,.38,0,.1);box(group,2.32,1.43,.025,screen,0,.39,.075,.045);box(group,.22,.7,.18,shell,0,-.78,-.01,.04);box(group,1.0,.1,.62,shell,0,-1.14,.02,.05);}
+      function makeAccessory(group,color){const body=mat(color,.6,.25);box(group,1.8,.12,.22,body,0,0,0,.06);}
+      function createModel(p){
+        const group=new THREE.Group(); const picked=p.colors?.find(c=>c[0]===window.currentProductColor)?.[1] || p.colors?.[0]?.[1] || '#aeb2ba';
+        switch(p.type){case'phone':makePhone(group,picked);break;case'tablet':makeTablet(group,picked);break;case'laptop':makeLaptop(group,picked);break;case'watch':makeWatch(group,picked);break;case'earbuds':makeEarbuds(group);break;case'headphones':makeHeadphones(group,picked);break;case'display':makeDisplay(group,picked);break;case'desktop':makeDesktop(group,picked);break;default:makeAccessory(group,picked);}
+        return group;
+      }
+      window.init3DViewer=(p)=>{
+        const host=document.getElementById('viewer3d'),fallback=document.getElementById('viewerFallback'); if(!host||!p)return;
+        if(activeProductId===p.id && renderer && renderer.domElement.parentElement===host)return;
+        activeProductId=p.id;
+        if(frame)cancelAnimationFrame(frame);
+        if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
+        host.innerHTML=''; if(fallback)fallback.style.display='none';
+        scene=new THREE.Scene(); scene.background=new THREE.Color('#f4f4f7');
+        camera=new THREE.PerspectiveCamera(35,host.clientWidth/Math.max(host.clientHeight,1),.1,100); camera.position.set(3.3,2.4,4.5);
+        renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); renderer.setSize(host.clientWidth,host.clientHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12; host.appendChild(renderer.domElement);
+        const hemi=new THREE.HemisphereLight(0xffffff,0x9da2af,2.0);scene.add(hemi);
+        const key=new THREE.DirectionalLight(0xffffff,2.7);key.position.set(3,5,4);key.castShadow=true;scene.add(key);
+        const fill=new THREE.DirectionalLight(0xdbe5ff,1.0);fill.position.set(-4,1,-3);scene.add(fill);
+        const floor=new THREE.Mesh(new THREE.CircleGeometry(5,64),new THREE.MeshStandardMaterial({color:'#f4f4f7',roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.45;floor.receiveShadow=true;scene.add(floor);
+        const model=createModel(p); model.position.y=0;scene.add(model);
+        controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.autoRotate=true;controls.autoRotateSpeed=1.0;controls.minDistance=2.5;controls.maxDistance=8;controls.target.set(0,0,0);
+        const resize=()=>{if(!renderer||!host.isConnected)return;const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();renderer.setSize(w,h);};
+        if(window.viewerResizeObserver)window.viewerResizeObserver.disconnect();window.viewerResizeObserver=new ResizeObserver(resize);window.viewerResizeObserver.observe(host);
+        const animate=()=>{frame=requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);};animate();
+      };
+      window.refresh3DViewer=(p)=>{activeProductId=null; if(p)window.init3DViewer(p);};
+      // Передаём выбранный продукт и цвет из интерфейса в 3D-сцену.
+      const originalRender=window.render;
+      window.addEventListener('hashchange',()=>{const r=location.hash; if(r.includes('/product/')){setTimeout(()=>{const id=r.split('/product/')[1]?.split(/[?&]/)[0];const p=window.PRODUCT_LOOKUP?.[id];if(p)window.init3DViewer(p);},30);}});
+      window.addEventListener('storeProductConfigChanged',()=>{const id=location.hash.split('/product/')[1]?.split(/[?&]/)[0];const p=window.PRODUCT_LOOKUP?.[id];if(p)window.init3DViewer(p);});
+      window.THREE_READY=true;
+      if(location.hash.includes('/product/')){const id=location.hash.split('/product/')[1]?.split(/[?&]/)[0];const p=window.PRODUCT_LOOKUP?.[id];if(p){window.currentProductColor=window.currentProductColor||p.colors?.[0]?.[0]||null;window.init3DViewer(p);}}
+    } catch(error) {
+      console.warn('Three.js не загрузился. Фотогалерея остаётся доступной, 3D может быть недоступен.',error);
+      const fallback=document.getElementById('viewerFallback'); if(fallback)fallback.style.display='grid';
+    }
+  </script>
+  <script>
+    // Синхронизация данных карточки с 3D-модулем.
+    window.PRODUCT_LOOKUP = Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+    window.currentProductColor = null;
+    document.addEventListener('click',event=>{
+      const btn=event.target.closest('[data-option]'); if(!btn)return;
+      const key=btn.dataset.option,value=btn.dataset.value; currentConfig[key]=value;
+      const group=btn.closest('.option-group'); group?.querySelectorAll('[data-option]').forEach(x=>x.classList.toggle('selected',x===btn));
+      if(key==='color'){
+        const label=group?.querySelector('.option-head span');if(label)label.textContent=value;
+        window.currentProductColor=value; const id=location.hash.split('/product/')[1]?.split(/[?&]/)[0];const p=findProduct(id); if(p){updateProductGallery(p,value);if(window.refresh3DViewer)window.refresh3DViewer(p);}
+      }
+    });
+  </script>
+</body>
+</html>
